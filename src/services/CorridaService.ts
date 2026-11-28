@@ -26,7 +26,7 @@ export class CorridaService {
         let corrida: Corrida | null = await this.corridaRepo.buscarPorId(idCorrida)
         if(!corrida){throw Object.assign(new Error("Não existe corrida com este ID"), { status: 404 })}
         
-        let participantes: Usuario[] = await this.solicitacaoRepo.filtrarSolicAceitas(corrida.idOferta)
+        let participantes: Usuario[] | null = await this.solicitacaoRepo.filtrarPassageirosOferta(corrida.idOferta)
         return participantes
     }
 

@@ -54,4 +54,8 @@ Dia 22/11/2026:
 -Melhorei o design de historico
 
 Dia 23/11/2026:
--criei o index.ts, implementei as regras de negocio
+-criei o index.ts
+
+Dia 28/11/2026:
+
+-SolicitacaoService completo, solicitacaoController completo, solicitacaoRoutes e solicitacaoApiRoutes criados e completos. Coloquei validação nos outros services. Regras de negócio de solicitacao implementadas.

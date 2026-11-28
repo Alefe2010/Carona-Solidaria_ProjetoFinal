@@ -25,7 +25,7 @@ create table ofertaCarona(
     numeroVagas int not null,
     origem varchar(50) not null,
     destino varchar(50) not null,
-    dataHorario datetime not null,
+    dataHorario timestamp not null,
     placa char(8) not null,
     CPF char(14) not null,
     foreign key(placa) references veiculo(placa),
@@ -35,9 +35,12 @@ create table ofertaCarona(
 create table solicitacao(
     idSolicitacao int auto_increment primary key,
     situacao varchar(20) not null default 'PENDENTE',
+    horario time not null,
+    idPontoEncontro int not null,
     idOferta int not null,
     CPF char(14) not null,
     check(situacao in('PENDENTE', 'ACEITA', 'NEGADA')),
+    foreign key(idPontoEncontro) references pontoEncontro(idPonto_encontro)
     foreign key(idOferta) references ofertaCarona(idOferta),
     foreign key(CPF) references usuario(CPF)
 );
