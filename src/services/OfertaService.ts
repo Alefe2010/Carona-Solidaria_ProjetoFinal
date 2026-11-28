@@ -15,6 +15,7 @@ export class OfertaService{
     ){
         this.ofertaRepo = ofertaRepo
     }
+    // completo
     public async criarOferta(
         numeroVagas:number, 
         origem:string,
@@ -24,48 +25,59 @@ export class OfertaService{
         placa:string): Promise<void>{
 
         if(!numeroVagas || !origem || !destino || !dataHora || !cpf || !placa){
-            throw new Error("Campos inválidos ou faltando")
+            throw Object.assign(new Error("Campos inválidos ou faltando"), { status: 400 })
         }
-        if(numeroVagas <= 0){throw new Error("Quantidade de vaga mínima é de uma vaga!")}
+        if(numeroVagas <= 0){throw Object.assign(new Error("Quantidade de vaga mínima é de uma vaga!"), { status: 400 })}
 
     
         await this.ofertaRepo.cadastrarOferta(numeroVagas, origem, destino, dataHora, cpf, placa)    
     }
-
+// completo
     public async buscarOfertas(): Promise<OfertaCarona[] | null>{
         return await this.ofertaRepo.buscarOfertas()
     }
-
+// completo
     public async buscarPorId(idOferta:number): Promise<OfertaCarona | null>{
         if(!idOferta){
-            throw new Error("Nenhum identificador fornecido!")
+            throw Object.assign(new Error("Nenhum identificador fornecido!"), { status: 400 })
         }
         return await this.ofertaRepo.buscarPorId(idOferta)
 
     }
-
-    public async atualizarDados(idOferta:number, dados: object): Promise<void>{
-        if(!idOferta){
-            throw new Error("Nenhum identificador fornecido!")
+// completo
+    public async atualizarDados(idOferta:number, dados: Record<string, any>, cpf:string): Promise<void>{
+        if(!idOferta || !cpf){
+            throw Object.assign(new Error("Nenhum identificador fornecido!"), { status: 400 })
         }
-        const dadosValidos: Record<string, any> = dados
-        
-        for(let dado in dadosValidos){
-            if(!dadosValidos[dado]){
-                delete dadosValidos[dado]
+
+        const existOferta = await this.ofertaRepo.buscarPorId(idOferta)
+        if(!existOferta){throw Object.assign(new Error("Oferta não encontrada"), { status: 404 })}
+        if(existOferta.idMotorista !== cpf){throw Object.assign(new Error("Sem permissão para atualização dos dados"), { status: 403 })}
+
+        const atributos = ["numeroVagas", "origem", "destino", "dataHora"]
+        const dadosValidos: Record<string, any> = {}
+
+        for(const atributo of atributos){
+            if(dados[atributo]){
+                dadosValidos[atributo] = dados[atributo]
             }
         }
         if(Object.keys(dadosValidos).length === 0){
-            throw new Error("Sem nenhum dado válido!")
+            throw Object.assign(new Error("Sem nenhum dado válido!"), { status: 400 })
         }
         await this.ofertaRepo.atualizarDados(idOferta, dadosValidos as OfertaCarona)
     }
+// completo
+    public async excluirOferta(idOferta:number, cpf:string): Promise<void>{
+        if(!idOferta || !cpf){throw Object.assign(new Error("Nenhum identificador fornecido!"), { status: 400 })}
 
-    public async excluirOferta(idOferta:number): Promise<void>{
-        if(!idOferta){throw new Error("Nenhum identificador fornecido!")}
+        const existOferta = await this.ofertaRepo.buscarPorId(idOferta)
+        if(!existOferta){throw Object.assign(new Error("Oferta não encontrada"), { status: 404 })}
+        if(existOferta.idMotorista !== cpf){throw Object.assign(new Error("Sem autorização para excluir a oferta"), { status: 403 })}
+
         await this.ofertaRepo.excluirOferta(idOferta)
     }
-
+// completo
     public async filtroOfertas(filtro: Record<string, any>){
         const camposPermitidos = ["origem", "destino", "numeroVagas"]
         const filtroValido: Record<string, any> = {}
@@ -78,9 +90,9 @@ export class OfertaService{
         return await this.ofertaRepo.filtroOfertas(filtroValido) 
 
     }
-
+// completo
     public async buscarOfertasDeUsuario(idUsuario:number): Promise<OfertaCarona[] | null>{
-        if(!idUsuario){throw new Error("ID do usuário é obrigatório.")}
+        if(!idUsuario){throw Object.assign(new Error("ID do usuário é obrigatório."), { status: 400 })}
         return await this.ofertaRepo.buscarOfertasDeUsuario(idUsuario)
     } 
 }

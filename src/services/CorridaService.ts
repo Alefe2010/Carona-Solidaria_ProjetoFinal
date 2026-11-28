@@ -18,19 +18,24 @@ export class CorridaService {
     }
 
     public async buscarPorId(idCorrida: number): Promise<Corrida | null> {
-        if(!idCorrida){throw new Error("Sem id não é possível encontrar a corrida")}
+        if(!idCorrida){throw Object.assign(new Error("Sem id não é possível encontrar a corrida"), { status: 400 })}
         const corrida = await this.corridaRepo.buscarPorId(idCorrida)
         return corrida || null
     }
     public async ListarParticipantesCorrida(idCorrida:number): Promise<Usuario[]>{
         let corrida: Corrida | null = await this.corridaRepo.buscarPorId(idCorrida)
-        if(!corrida){throw new Error("Não existe corrida com este ID")}
+        if(!corrida){throw Object.assign(new Error("Não existe corrida com este ID"), { status: 404 })}
         
         let participantes: Usuario[] = await this.solicitacaoRepo.filtrarSolicAceitas(corrida.idOferta)
         return participantes
     }
 
     public async finalizarCorrida(idCorrida: number): Promise<void> { 
+        if(!idCorrida){throw Object.assign(new Error("Sem id não é possível encontrar a corrida"), { status: 400 })}
+
+        const corrida = await this.corridaRepo.buscarPorId(idCorrida)
+        if(!corrida){throw Object.assign(new Error("Não existe corrida com este ID"), { status: 404 })}
+
         await this.corridaRepo.finalizarCorrida(idCorrida)
     }
 
