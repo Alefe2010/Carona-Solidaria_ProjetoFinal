@@ -375,11 +375,13 @@
             await BuscarPontosEncontro()
         })
 
+
         formSolicitacao.addEventListener("submit", async (event)=>{
             event.preventDefault()
-            const pontoEncontro = document.getElementById("ponto_encontro").value
+            const idPontoEncontro = document.getElementById("ponto_encontro").value
             const horario = document.getElementById("horario").value
-            const dados = {idPontoEncontro: pontoEncontro, horario: horario}
+
+            const dados = {idPontoEncontro: idPontoEncontro, horario: horario}
             try{
                 const response = await fetch(`/ofertas/${idOfertaSelecionada}/solicitacao`, {
                     method: "POST",

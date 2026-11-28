@@ -70,7 +70,7 @@ console.log(">>> CHEGOU NO NOVO SIGNUP! Body recebido:", req.body);
         senha, 
         cnh || null
     );
-    const payload = { cpf: cpf, email: email };
+    const payload = { CPF: cpf, email: email };
     const token = jwt.sign(payload, process.env.jwt_secret, { expiresIn: "1d" });
     res.cookie("token", token, {
       httpOnly: true,

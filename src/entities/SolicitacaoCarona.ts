@@ -22,7 +22,7 @@ export class SolicitacaoCarona{
     public get idSolicitacao(){return this._idSolicitacao}
     public get situacao(){return this._situacao}
     public get horario(){return this._horario}
-    public get ofertaCarona(){return this._idOferta}
+    public get idOferta(){return this._idOferta}
     public get idPontoEncontro(){return this._idPontoEncontro}
     
     public situacaoAceita(){this._situacao = "ACEITA"}

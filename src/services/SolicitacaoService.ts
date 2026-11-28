@@ -1,66 +1,166 @@
 import { SolicitacaoCarona } from "../entities/SolicitacaoCarona.ts"
-import type { OfertaCaronaRepository } from "../repositories/OfertaRepository.ts"
 import { SolicitacaoRepository } from "../repositories/SolicitacaoRepository.ts"
-import type { UsuarioRepository } from "../repositories/UsuarioRepository.ts"
-import type { Usuario } from "../entities/Usuario.ts"
+import { OfertaService } from "./OfertaService.ts"
+import type { PontoEncontro } from "../entities/PontoEncontro.ts"
+import {PontoEncontroService} from "../services/PontoEncontroService.ts"
 
-// Alefe, eu to aplicando aqui as regras de negocios e verificações para esse negocio nao virar bagunça. 
-// Coloquei os repositorios de usuario e oferta pois na rota da api, se alguem colocar algum id falso, o negocio pode dar erro. 
-// Precisa verificar tbm se o usuario que faz a solicitação é diferente de quem fez a oferta
 
 export class SolicitacaoService {
     private solicitacaoRepo: SolicitacaoRepository
-    private usuarioRepo: UsuarioRepository
-    private ofertaRepo: OfertaCaronaRepository
-    //private ofertaService: OfertaService ---> caso o rubens responda meu email e diga que sim
-    // private usuarioService: UsuarioService
+    private ofertaService: OfertaService 
+    private pontoEncontroService: PontoEncontroService
+    // private ofertaRepo: OfertaCaronaRepository
+
     constructor(
         solicitacaoRepo: SolicitacaoRepository,
-        usuariroRepo: UsuarioRepository,
-        ofertarepo: OfertaCaronaRepository
-        // ofertaService: OfertaService
-        // usuarioService: UsuarioService
+        // usuariroRepo: UsuarioRepository,
+        // ofertarepo: OfertaCaronaRepository
+        ofertaService: OfertaService,
+        pontoService: PontoEncontroService
+
 
     ) {
         this.solicitacaoRepo = solicitacaoRepo
-        this.usuarioRepo = usuariroRepo
-        this.ofertaRepo = ofertarepo
-        // this.ofertaService = ofertaService
-        // this.usuarioService = usuarioService
+        this.ofertaService = ofertaService
+        this.pontoEncontroService = pontoService
+        // this.ofertaRepo = ofertarepo
     }
-    public async cadastrarSolicitacao(cpf:string, horario: string, idOferta:number): Promise<void> {
-        if(!cpf || !horario || !idOferta){throw new Error("Dados inválidos. Preencha todos")}
-        let existUser = await this.usuarioRepo.buscarPorCPF(cpf)
-        let existOffer = await this.ofertaRepo.buscarPorId(idOferta)
-        if(!existOffer){}
-        if(!existOffer){}
-        if(existOffer?.idMotorista === cpf){throw new Error("Não pode solicitar uma carona para sua própria carona!")}
+
+    // completo
+    public async cadastrarSolicitacao(horario: string, idPontoEncontro:number, idOferta:number, cpf:string): Promise<void> {
+
+        if(!cpf || !horario || !idOferta || idPontoEncontro){throw Object.assign(new Error("Dados inválidos. Preencha todos"), { status: 400 })}
+        let existOffer = await this.ofertaService.buscarPorId(idOferta)
+        let existPontoEnc = await this.pontoEncontroService.buscarPorId(idPontoEncontro)
+        
+        if(!existOffer){throw Object.assign(new Error("Oferta não encontrada"), { status: 404 })}
+        if(!existPontoEnc){throw Object.assign(new Error("Ponto de encontro não encontrado. Cadastre um"), { status: 404 })}
+        if(existOffer.idMotorista === cpf){throw Object.assign(new Error("Não pode solicitar uma carona para sua própria carona!"), { status: 403 })}
+
+        // validar se o horario fornecido não é antes do horário da corrida
+        let dataHoraOfertaIso: string = existOffer.dataHora.replace(" ", "T") + "Z"
+        const dataHoraOferta: Date = new Date(dataHoraOfertaIso)
+        const dataHoraSol: Date = new Date(`${dataHoraOfertaIso.slice(0, 11)}${horario}Z`)
+    
+        const diffMs: number = dataHoraSol.getTime() - dataHoraOferta.getTime(); 
+
+        if(diffMs < 0){
+            throw Object.assign(new Error("O horário solicitado não pode ser anterior da oferta!"), { status: 400 })
+        }
+
+        await this.solicitacaoRepo.cadastrarSolicitacao(horario,idPontoEncontro, idOferta, cpf)
+
     }
 
     // completo
     public async buscarPorId(idSolicitacao: number): Promise<SolicitacaoCarona>{
-        if(!idSolicitacao){throw new Error("Não é possível buscar a solicitação")}
-        const solicitacao: SolicitacaoCarona | null = await this.solicitacaoRepo.buscarPorId(idSolicitacao)
-        if(!solicitacao){throw new Error("Não existe uma solicitação com este id")}
+        if(!idSolicitacao){throw Object.assign(new Error("Não é possível buscar a solicitação"), { status: 400 })}
+
+        const solicitacao = await this.solicitacaoRepo.buscarPorId(idSolicitacao)
+
+        if(!solicitacao){throw Object.assign(new Error("Não existe uma solicitação com este id"), { status: 404 })}
+        
         return solicitacao
     }
-    public async atualizarDados(idSolicitacao: number, dados: object): Promise<void> {}
+    // completo
+    public async atualizarDados(idSolicitacao: number, dados: Record<string, any>, cpf:string): Promise<void> {
+        if(!idSolicitacao){throw Object.assign(new Error("Dados inválidos. Insira um id válido"), { status: 400 })}
+        
+        const existSol = await this.solicitacaoRepo.buscarPorId(idSolicitacao)
+        if(!existSol){throw Object.assign(new Error("Não foi possível editar a solicitação. Não foi encontrada"), { status: 404 })}
+        if(existSol.CPF !== cpf){throw Object.assign(new Error("Sem permissão para atualização dos dados"), { status: 403 })}
+
+        const atributos = ["horario", "idPontoEncontro"]
+        const dadosValidos: Record<string, any> = {}
+
+        for(const atributo of atributos){
+            if(dados[atributo]){
+                dadosValidos[atributo] = dados[atributo]
+            }
+        }
+        if(Object.keys(dados).length === 0){throw Object.assign(new Error("Não há como atualizar sem nenhum dado válido"), { status: 400 })}
+
+        await this.solicitacaoRepo.atualizarDados(idSolicitacao, dadosValidos)
+
+    }
+
+    // completo
     public async excluirSolicitacao(idSolicitacao: number, cpf:string): Promise<void> {
-        if(!idSolicitacao || !cpf){throw new Error("Não é possível excluir a solicitação sem fornecer o ID dela ou sem seu identificador")}
+        if(!idSolicitacao || !cpf){throw Object.assign(new Error("Não é possível excluir a solicitação sem fornecer o ID dela ou sem seu identificador"), { status: 400 })}
+
         const existSol = await this.buscarPorId(idSolicitacao)
-        if(!existSol){throw new Error("Não existe uma solicitação com este ID")}
-        if(existSol.CPF != cpf){throw new Error("Sem autorização para excluir a solicitação")}
+        
+        if(!existSol){throw Object.assign(new Error("Não foi possível encontrar a solicitação. Não existe."), { status: 404 })}
+
+        if(existSol.CPF != cpf){throw Object.assign(new Error("Sem autorização para excluir a solicitação"), { status: 403 })}
+
         await this.solicitacaoRepo.excluirSolicitacao(idSolicitacao)
     }
 
     //completo
-    public async solicitacaoAceita(idSolicitacao: number,): Promise<void> {
-        if(!idSolicitacao){throw new Error("Não é possível mudar o estado da solicitação sem fornecer o ID dela")}
-        const existSolicitacao = this.solicitacaoRepo.buscarPorId(idSolicitacao) 
-        if(!existSolicitacao){throw new Error("Solicitação não encontrada")}
+    public async solicitacaoAceita(idSolicitacao: number, cpf:string): Promise<void> {
+        if(!idSolicitacao){throw Object.assign(new Error("Não é possível mudar o estado da solicitação sem fornecer o ID dela"), { status: 400 })}
+        
+        const existSolicitacao = await this.solicitacaoRepo.buscarPorId(idSolicitacao)
+
+        if(!existSolicitacao){throw Object.assign(new Error("Solicitação não encontrada"), { status: 404 })}
+        
+        if(existSolicitacao.CPF === cpf){throw Object.assign(new Error("Não possui a autorização de mudança"), { status: 403 })}
+
+        const solicAceitas = await this.solicitacaoRepo.buscarSolicitacoesAceitas(existSolicitacao.idOferta)
+        const oferta = await this.ofertaService.buscarPorId(existSolicitacao.idOferta)
+
+        const vagas = oferta?.numeroVagas ?? 0
+        
+        if(solicAceitas.length >= vagas ){
+            throw Object.assign(new Error("Não é possível aceitar a solicitação. Todas as vagas da oferta já foram preenchidas."), { status: 409 })
+        }
+
         this.solicitacaoRepo.mudarSituacaoAceito(idSolicitacao)
     }
-    public async solicitacaoNegada(idSolicitacao: number, cpf:string): Promise<void> {}
 
+    // completo
+    public async solicitacaoNegada(idSolicitacao: number, cpf:string): Promise<void> {
+
+        if(!idSolicitacao){throw Object.assign(new Error("Não é possível mudar o estado da solicitação sem fornecer o ID dela"), { status: 400 })}
+        
+        const existSolicitacao = await this.solicitacaoRepo.buscarPorId(idSolicitacao)
+
+        if(!existSolicitacao){throw Object.assign(new Error("Solicitação não encontrada"), { status: 404 })}
+        
+        if(existSolicitacao.CPF === cpf){throw Object.assign(new Error("Não possui a autorização de mudança"), { status: 403 })}
+
+        this.solicitacaoRepo.mudarSituacaoNegado(idSolicitacao)
+    }
+
+    //completo
+    public async buscarSolicitacoesUsuario(cpf: string): Promise<SolicitacaoCarona[]>{
+        if(!cpf){throw Object.assign(new Error("Dados inválidos. Envie um cpf válido"), { status: 400 })}
+        const solicitacoes = await this.solicitacaoRepo.buscarSolicitacoesUsuario(cpf)
+        if(!solicitacoes){throw Object.assign(new Error("O usuário não possui solicitações"), { status: 404 })}
+
+        return solicitacoes
+    }
+
+    //completo
+    public async buscarSolicitacoesOferta(idOferta: number){
+
+        if(!idOferta){throw Object.assign(new Error("Dados inválidos"), { status: 400 })}
+        const existOffer = await this.ofertaService.buscarPorId(idOferta)
+        if(!existOffer){throw Object.assign(new Error("Não existe essa oferta"), { status: 404 })}
+        const solicitacoes = await this.solicitacaoRepo.buscarSolicitacoesOferta(idOferta)
+        if(!solicitacoes){throw Object.assign(new Error("O usuário não possui solicitações"), { status: 404 })}
+
+        return solicitacoes
+    }
+    // completo
+    public async filtrarSolAceitasOferta(idOferta:number){
+        if(!idOferta){throw Object.assign(new Error("Dados inválidos! Adicione um id"), { status: 400 })}
+        const existOffer = await this.ofertaService.buscarPorId(idOferta)
+        if(!existOffer){throw Object.assign(new Error("Não existe essa oferta"), { status: 404 })}
+
+        const solicitacoesAceitas = await this.solicitacaoRepo.buscarSolicitacoesAceitas(idOferta)
+        return solicitacoesAceitas
+    }
 }
  
