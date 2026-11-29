@@ -4,11 +4,11 @@ import {buscarOfertas, buscarPorId, atualizarDados, criarOferta, excluirOferta, 
 
 ofertaApiRouter.get("/", buscarOfertas)
 
-ofertaApiRouter.get("/filtro", filtrarOfertas)
+ofertaApiRouter.get("/filter", filtrarOfertas)
 
-ofertaApiRouter.get("/minhas-ofertas", buscarOfertasDeUsuario)
+ofertaApiRouter.get("/my-offers", buscarOfertasDeUsuario)
 
-ofertaApiRouter.post("/criar", criarOferta)
+ofertaApiRouter.post("/create", criarOferta)
 
 ofertaApiRouter.put("/:id", atualizarDados)
 

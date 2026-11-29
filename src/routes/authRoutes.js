@@ -3,6 +3,7 @@ const router = express.Router()
 import authController from "../controllers/authController.js"
 import { fileURLToPath } from "url";
 import path from "path"
+import verifyJWT from "../middleware/auth.js"
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -27,5 +28,8 @@ router.post("/signin", (req, res) => authController.signUp(req, res))
 // ----- Sair -----
 router.get("/logout", (req, res) => authController.logout(req, res));
 
-
+//  ----- Pegar o nome -----
+router.get("/me", verifyJWT, (req, res) => {
+    return res.status(200).json({ nome: req.user.nome });
+});
 export default router;

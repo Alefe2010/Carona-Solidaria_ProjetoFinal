@@ -14,3 +14,7 @@ que não fazia um código manualmente em HTML e CSS.
 Terminei a parte front-end da página de login, com email, senha e telefone. <br>
 Criei os services para coordenar as entities, mas esperando os repositories ficarem prontos, para aí sim 
 finalizar os métodos.
+
+## 4 Semana
+Criei a página de cadastro. Relacionei a página de cadastro e a de login ao banco de dados. Criei as rotas para as páginas do menu.
+Fiz algumas melhorias a mais nas páginas de motorista e passageiro (quando o usuário entrar, ou se cadastrar aparece o seu nome).

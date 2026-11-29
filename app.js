@@ -25,17 +25,21 @@ app.use(express.urlencoded({extended: true}))
 
 app.use("/auth", authRouter)
 app.use("/offer", verifyJWT, ofertaRoutes )
-app.use("/api/ofertas", verifyJWT, ofertaApiRoutes )
+app.use("/api/offer", verifyJWT, ofertaApiRoutes )
 app.use("/vehicles", verifyJWT, veiculoRoutes )
-app.use("/api/veiculos", verifyJWT, veiculoApiRoutes)
+app.use("/api/vehicles", verifyJWT, veiculoApiRoutes)
 
 
-
-
-app.get("/", verifyJWT, (req, res) => {
+app.get("/driver", verifyJWT, (req, res) => {
     res.sendFile(path.join(__dirname, "src", "views", "tela_motorista.html"))
 });
+app.get("/passenger", verifyJWT, (req, res) => {
+    res.sendFile(path.join(__dirname, "src", "views", "tela_passageiro.html"))
+})
 
+app.get("/", (req, res) =>{
+    res.redirect("/auth")
+}) 
 
 app.listen(PORT, () => {
     console.log(`Ta rodando em http://localhost:${PORT}`)
