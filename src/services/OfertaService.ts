@@ -1,6 +1,6 @@
 import type { OfertaCarona } from "../entities/OfertaCarona.ts"
 import { OfertaCaronaRepository } from "../repositories/OfertaRepository.ts"
-import { UsuarioRepository } from "../repositories/UsuarioRepository.ts";
+import type { VeiculoRepository } from "../repositories/VeiculoRepository.ts";
 
 interface FiltroOferta {
     origem?: string;
@@ -9,10 +9,14 @@ interface FiltroOferta {
 
 export class OfertaService{
     private ofertaRepo: OfertaCaronaRepository
+    private veiculoRepo: VeiculoRepository
     constructor(
-        ofertaRepo: OfertaCaronaRepository, 
+        ofertaRepo: OfertaCaronaRepository,
+        veiculoRepo: VeiculoRepository
+         
     ){
         this.ofertaRepo = ofertaRepo
+        this.veiculoRepo = veiculoRepo
     }
     // completo
     public async criarOferta(
@@ -28,6 +32,13 @@ export class OfertaService{
         }
         if(numeroVagas <= 0){throw Object.assign(new Error("Quantidade de vaga mínima é de uma vaga!"), { status: 400 })}
 
+        const existVehicle = await this.veiculoRepo.buscarPorId(placa)
+
+        if(!existVehicle){throw Object.assign(new Error("Não existe um veículo com essa placa. Cadastre um!"), {status: 404})}
+
+        const qntdAcentos = existVehicle.qtd_acentos
+        
+        if(numeroVagas > qntdAcentos){throw Object.assign(new Error("Não se pode colocar um a quantidade de vagas maior do que o número de acentos"), {status: 400})}
     
         await this.ofertaRepo.cadastrarOferta(numeroVagas, origem, destino, dataHora, cpf, placa)    
     }
@@ -50,10 +61,12 @@ export class OfertaService{
         }
 
         const existOferta = await this.ofertaRepo.buscarPorId(idOferta)
+        
         if(!existOferta){throw Object.assign(new Error("Oferta não encontrada"), { status: 404 })}
+        
         if(existOferta.CPF !== cpf){throw Object.assign(new Error("Sem permissão para atualização dos dados"), { status: 403 })}
 
-        const atributos = ["numeroVagas", "origem", "destino", "dataHora"]
+        const atributos = ["numeroVagas", "origem", "destino", "dataHorario"]
         const dadosValidos: Record<string, any> = {}
 
         for(const atributo of atributos){

@@ -8,6 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <style>
         * {
             box-sizing: border-box;
@@ -198,7 +199,7 @@
         .lateral {
             width: 240px;
             height: 100vh;
-            background-color: #162556;
+            background-color: #223574;
             padding: 30px 20px;
             position: fixed;
             left: 0;
@@ -207,34 +208,45 @@
 
         .logo {
             color: white;
-            font-size: 25px;
+            font-size: 27px;
+            font-weight: bold;
             margin-bottom: 45px;
-            font-family: "Anton", sans-serif;
             text-align: center;
+            font-family: "Anton", sans-serif;
         }
 
-        .menu h2 {
-            color: white;
-            font-size: 17px;
-            margin: 0 0 15px;
+        .logo p {
+            margin: 0;
+        }
+
+        .logo span {
+            color: #ff8c00;
         }
 
         .menu a {
-            display: block;
+            display: flex;
+            align-items: center;
+            gap: 12px;
             color: #cccccc;
             text-decoration: none;
-            padding: 15px 12px;
+            padding: 14px 12px;
             margin-bottom: 8px;
             border-radius: 7px;
             font-size: 14px;
         }
 
-        .menu a:hover { background-color: #223574; color: white; }
+        .menu a i {
+            font-size: 18px;
+        }
+
+        .menu a:hover {
+            background-color: #1a2b60;
+            color: white;
+        }
 
         .menu a.ativo {
-            background-color: #223574;
+            background-color: #1a2b60;
             color: white;
-            box-shadow: inset 3px 0 0 #e17100;
         }
 
         .sair {
@@ -245,53 +257,52 @@
         }
 
         .sair a {
-            display: block;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
             padding: 14px;
-            text-align: center;
-            background-color: #223574;
+            background-color: #1a2b60;
             color: white;
             text-decoration: none;
             border-radius: 7px;
             font-size: 14px;
+        }
+
+        .sair a:hover {
+            background-color: #172653;
         }
         .dialog-editar {
             width: calc(100% - 32px);
             max-width: 480px;
             padding: 0;
             border: none;
-            border-radius: 20px;
-            box-shadow: 0 10px 40px rgba(22, 37, 86, 0.25);
-            color: #1f2937;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+            color: #333333;
         }
         .dialog-editar::backdrop {
             background-color: rgba(22, 37, 86, 0.55);
         }
-        .form-editar {
-            padding: 28px;
+        .coluna {
+            padding: 32px;
         }
-        .titulo-dialog {
-            font-size: 24px;
-            font-weight: 700;
-            color: #162556;
-            margin-bottom: 6px;
-        }
-        .texto-dialog {
-            font-size: 15px;
-            color: #6b7280;
-            margin-bottom: 20px;
-        }
-        .campo-dialog {
+        .coluna-div {
             display: flex;
             flex-direction: column;
-            margin-bottom: 16px;
+            margin-bottom: 18px;
         }
-        .rotulo-dialog {
+        .coluna-div p {
+            font-size: 15px;
+            color: #6b7280;
+        }
+        .coluna label {
             font-size: 14px;
             font-weight: 600;
-            color: #162556;
             margin-bottom: 6px;
+            color: #162556;
         }
-        .entrada-dialog {
+        .coluna input {
             padding: 12px;
             border-radius: 10px;
             border: 1.5px solid #d1d5db;
@@ -300,45 +311,45 @@
             font-size: 15px;
             transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
         }
-        .entrada-dialog:focus {
+        .coluna input:focus {
             outline: none;
             background-color: #ffffff;
             border-color: #e17100;
             box-shadow: 0 0 0 3px rgba(225, 113, 0, 0.18);
         }
-        .mensagem-dialog {
-            font-size: 14px;
-            color: #b85c00;
-        }
-        .botoes-dialog {
+        .linha-div {
             display: flex;
-            gap: 12px;
+            flex-direction: row;
+            gap: 16px;
+            justify-content: center;
             margin-top: 24px;
         }
-        .btn-salvar,
-        .btn-cancelar {
+        .linha-div button {
             flex: 1;
             padding: 12px 20px;
-            border: none;
-            border-radius: 10px;
             font-family: inherit;
             font-size: 15px;
             font-weight: 600;
+            border: none;
+            border-radius: 10px;
             cursor: pointer;
-            transition: background-color 0.2s;
+            transition: background-color 0.2s, transform 0.1s;
         }
-        .btn-salvar {
+        .linha-div button:active {
+            transform: scale(0.98);
+        }
+        .btn-atualizar {
             background-color: #162556;
             color: #ffffff;
         }
-        .btn-salvar:hover {
-            background-color: #223574;
+        .btn-atualizar:hover {
+            background-color: #0f1a3d;
         }
-        .btn-cancelar {
+        .linha-div button[type="button"] {
             background-color: #e5e7eb;
             color: #162556;
         }
-        .btn-cancelar:hover {
+        .linha-div button[type="button"]:hover {
             background-color: #d1d5db;
         }
 
@@ -354,56 +365,98 @@
 <body>
     <div class="lateral">
 
-        <div class="logo">VaiJunto!</div>
+        <div class="logo">
+            <p>Vai<span>Junto!</span></p>
+        </div>
 
-        <nav class="menu">
-            <h2>menu</h2>
+        <div class="menu">
 
-            <a href="/offer">ofertas</a>
-            <a href="/offer/create">publicar oferta</a>
-            <a href="/vehicles">veículos</a>
-            <a href="pontos_encontro.html">pontos de encontro</a>
-            <a href="solicitacoes_recebidas.html">solicitações recebidas</a>
-            <a href="historico.html">minhas corridas</a>
-            <a href="/offer/my-offers" class="ativo" aria-current="page">minhas ofertas</a>
-            <a href="avaliacoes.html">avaliações</a>
-            <a href="detalhe_usuario.html">meu perfil</a>
-        </nav>
+            <a href="/offer">
+                <i class="bi bi-search"></i>
+                <span>ofertas</span>
+            </a>
+
+            <a href="/offer/create">
+                <i class="bi bi-plus-circle"></i>
+                <span>publicar oferta</span>
+            </a>
+
+            <a href="/vehicles">
+                <i class="bi bi-car-front"></i>
+                <span>veículos</span>
+            </a>
+
+            <a href="pontos_encontro.html">
+                <i class="bi bi-geo-alt"></i>
+                <span>pontos de encontro</span>
+            </a>
+
+            <a href="solicitacoes_recebidas.html">
+                <i class="bi bi-inbox"></i>
+                <span>solicitações recebidas</span>
+            </a>
+
+            <a href="historico.html">
+                <i class="bi bi-clock-history"></i>
+                <span>minhas corridas</span>
+            </a>
+
+            <a href="/offer/my-offers" class="ativo" aria-current="page">
+                <i class="bi bi-list-ul"></i>
+                <span>minhas ofertas</span>
+            </a>
+
+            <a href="avaliacoes.html">
+                <i class="bi bi-star"></i>
+                <span>avaliações</span>
+            </a>
+
+            <a href="detalhe_usuario.html">
+                <i class="bi bi-person-circle"></i>
+                <span>meu perfil</span>
+            </a>
+
+        </div>
 
         <div class="sair">
-            <a href="/auth/logout">sair da conta</a>
+            <a href="/auth/logout">
+                <i class="bi bi-box-arrow-left"></i>
+                <span>sair da conta</span>
+            </a>
         </div>
 
     </div>
     <dialog id="dialog-editar" class="dialog-editar">
-        <form id="form-editar" class="form-editar">
-            <h2 class="titulo-dialog">Editar oferta</h2>
-            <p class="texto-dialog">Altere as informações da sua corrida.</p>
+        <form id="form-editar" class="coluna">
+            <div class="coluna-div">
+                <h1>Editar oferta</h1>
+                <p>Altere as informações da sua corrida.</p>
+            </div>
 
             <input type="hidden" name="idOferta" id="editar-id">
 
-            <div class="campo-dialog">
-                <label for="editar-origem" class="rotulo-dialog">Local de partida:</label>
-                <input type="text" name="origem" id="editar-origem" class="entrada-dialog" required>
+            <div class="coluna-div">
+                <label for="editar-origem">Local de partida:</label>
+                <input type="text" name="origem" id="editar-origem" required>
             </div>
-            <div class="campo-dialog">
-                <label for="editar-destino" class="rotulo-dialog">Local de destino:</label>
-                <input type="text" name="destino" id="editar-destino" class="entrada-dialog" required>
+            <div class="coluna-div">
+                <label for="editar-destino">Local de destino:</label>
+                <input type="text" name="destino" id="editar-destino" required>
             </div>
-            <div class="campo-dialog">
-                <label for="editar-data" class="rotulo-dialog">Data e hora:</label>
-                <input type="datetime-local" name="dataHorario" id="editar-data" class="entrada-dialog" required>
+            <div class="coluna-div">
+                <label for="editar-data">Data e hora:</label>
+                <input type="datetime-local" name="dataHorario" id="editar-data" required>
             </div>
-            <div class="campo-dialog">
-                <label for="editar-vagas" class="rotulo-dialog">Quantidade de vagas:</label>
-                <input type="number" name="numeroVagas" id="editar-vagas" class="entrada-dialog" min="1" required>
+            <div class="coluna-div">
+                <label for="editar-vagas">Quantidade de vagas:</label>
+                <input type="number" name="numeroVagas" id="editar-vagas" min="1" required>
             </div>
 
-            <p id="mensagem-editar" class="mensagem-dialog"></p>
+            <p id="mensagem-editar" class="mensagem-erro"></p>
 
-            <div class="botoes-dialog">
-                <button type="submit" class="btn-salvar">Salvar alterações</button>
-                <button type="submit" class="btn-cancelar" formmethod="dialog" formnovalidate>Cancelar</button>
+            <div class="linha-div">
+                <button type="submit" class="btn-atualizar">Atualizar</button>
+                <button type="button" id="btn-cancelar-edicao">Cancelar</button>
             </div>
         </form>
     </dialog>
@@ -443,32 +496,46 @@
     <script>
         const tabelaOfertas = document.getElementById("ofertas")
         const divTabela = document.getElementById("tabela-rolagem")
-        const botoesEditar = document.getElementsByClassName("btn-editar")
         const dialogEditar = document.getElementById("dialog-editar")
+        const formBusca = document.querySelector(".barra-busca")
+        const campoBusca = document.querySelector(".campo-busca")
+        const btnSalvar = document.querySelector("#form-editar .btn-atualizar")
 
-    
-        
+        let todasOfertas = []
+
+        document.getElementById("btn-cancelar-edicao").addEventListener("click", function(){
+            dialogEditar.close()
+        })
+
+        // fecha o dialog ao clicar fora dele (no backdrop)
+        dialogEditar.addEventListener("click", function(e){
+            if(e.target === dialogEditar){
+                dialogEditar.close()
+            }
+        })
 
         async function buscarMinhasOfertas(){
+            limparMensagens()
             try{
-
                 const response = await fetch("/api/ofertas/minhas-ofertas")
-                if(!response.ok){return adicionarParagrafo("Erro interno no servidor. Recarregue a página")}
-                const data = await response.json()
-                
-                if(!Array.isArray(data)){
-                    const ofertas = data.ofertas
-                    renderizar(ofertas)
+                if(!response.ok){
+                    adicionarParagrafo(divTabela, "Erro interno no servidor. Recarregue a página")
                     return
                 }
-                const ofertas = data
-                renderizar(ofertas)
+                const data = await response.json()
+                todasOfertas = Array.isArray(data) ? data : (data.ofertas || [])
+                renderizar(todasOfertas)
             }catch(err){
-                adicionarParagrafo(divTabela,"Erro interno no servidor. Recarregue a página")
-                
+                adicionarParagrafo(divTabela, "Erro interno no servidor. Recarregue a página")
             }
         }
+
+        function limparMensagens(){
+            divTabela.querySelectorAll(".mensagem-erro").forEach(p => p.remove())
+        }
+
         function renderizar(ofertas){
+            tabelaOfertas.innerHTML = ""
             if(ofertas.length === 0){
                 adicionarParagrafo(divTabela, "Não possui nenhuma oferta.")
                 return
@@ -476,34 +543,58 @@
             tabelaOfertas.innerHTML = ofertas.map(oferta => `
                  <tr>
                     <td>${oferta.idOferta}</td>
-                    <td>${oferta.origem}</td>
-                    <td>${oferta.destino}</td>
+                    <td>${escapeHtml(oferta.origem)}</td>
+                    <td>${escapeHtml(oferta.destino)}</td>
                     <td>${oferta.numeroVagas}</td>
                     <td>${formatarDataHora(oferta.dataHorario)}</td>
-                    <td>${oferta.placa}</td>
+                    <td>${escapeHtml(oferta.placa)}</td>
                     <td class="coluna-acoes">
-                        <a href="editar_oferta.html" class="btn-editar" data-id="${oferta.idOferta}" data-origem="${oferta.origem}" data-destino="${oferta.destino}" data-vagas="${oferta.numeroVagas}" data-data="${oferta.dataHorario}">Editar</a>
+                        <a href="#" class="btn-editar" data-id="${oferta.idOferta}" data-origem="${escapeHtml(oferta.origem)}" data-destino="${escapeHtml(oferta.destino)}" data-vagas="${oferta.numeroVagas}" data-data="${oferta.dataHorario}">Editar</a>
                         <a href="#" class="btn-excluir" data-id="${oferta.idOferta}">Excluir</a>
                     </td>
                 </tr>
             `).join("")
-
         }
+
+        // evita que origem/destino/placa quebrem o HTML ou injetem script
+        function escapeHtml(texto){
+            const div = document.createElement("div")
+            div.textContent = texto ?? ""
+            return div.innerHTML
+        }
+
         // formatar a hora quando mostrar as corridas
         function formatarDataHora(dataHora){
             const dt = new Date(dataHora);
             const data = dt.toLocaleDateString("pt-BR");
             const hora = dt.toLocaleTimeString("pt-BR");
             return `${data} às ${hora}`
-            
         }
 
-        function adicionarParagrafo(objDom,texto){
+        function adicionarParagrafo(objDom, texto){
             const paragrafo = document.createElement("p")
             paragrafo.textContent = texto
             paragrafo.setAttribute("class", "mensagem-erro")
             objDom.appendChild(paragrafo)
         }
+
+        // filtra as ofertas já carregadas por origem, destino ou placa, sem precisar de outra requisição
+        formBusca.addEventListener("submit", function(e){
+            e.preventDefault()
+            const termo = campoBusca.value.trim().toLowerCase()
+            if(!termo){
+                renderizar(todasOfertas)
+                return
+            }
+            const filtradas = todasOfertas.filter(oferta =>
+                oferta.origem?.toLowerCase().includes(termo) ||
+                oferta.destino?.toLowerCase().includes(termo) ||
+                oferta.placa?.toLowerCase().includes(termo)
+            )
+            limparMensagens()
+            renderizar(filtradas)
+        })
+
         tabelaOfertas.addEventListener("click", async function(e){
             const botao = e.target
 
@@ -516,34 +607,51 @@
                 document.getElementById("editar-data").value = botao.dataset.data.slice(0, 16)
                 document.getElementById("mensagem-editar").textContent = ""
                 dialogEditar.showModal()
+                document.getElementById("editar-origem").focus()
             }
 
             if(botao.classList.contains("btn-excluir")){
                 e.preventDefault()
+                if(botao.dataset.excluindo === "true"){return}
                 if(!confirm("Deseja excluir esta oferta?")){return}
-                const response = await fetch("/api/ofertas/" + botao.dataset.id, {method: "DELETE"})
-                if(response.ok){
-                    botao.closest("tr").remove()
-                }else{
-                    alert("Erro ao excluir a oferta")
+                botao.dataset.excluindo = "true"
+                try{
+                    const response = await fetch("/api/ofertas/" + botao.dataset.id, {method: "DELETE"})
+                    if(response.ok){
+                        botao.closest("tr").remove()
+                    }else{
+                        alert("Erro ao excluir a oferta")
+                    }
+                }catch(err){
+                    alert("Erro de conexão ao excluir a oferta")
+                }finally{
+                    botao.dataset.excluindo = "false"
                 }
             }
         })
 
         document.getElementById("form-editar").addEventListener("submit", async function(e){
-            if(e.submitter.classList.contains("btn-cancelar")){return}
             e.preventDefault()
             const dados = Object.fromEntries(new FormData(this))
-            const response = await fetch("/api/ofertas/" + dados.idOferta, {
-                method: "PUT",
-                headers: {"Content-Type": "application/json"},
-                body: JSON.stringify(dados)
-            })
-            if(response.ok){
-                dialogEditar.close()
-                buscarMinhasOfertas()
-            }else{
-                document.getElementById("mensagem-editar").textContent = "Erro ao salvar a oferta"
+            btnSalvar.disabled = true
+            btnSalvar.textContent = "Salvando..."
+            try{
+                const response = await fetch("/api/ofertas/" + dados.idOferta, {
+                    method: "PUT",
+                    headers: {"Content-Type": "application/json"},
+                    body: JSON.stringify(dados)
+                })
+                if(response.ok){
+                    dialogEditar.close()
+                    buscarMinhasOfertas()
+                }else{
+                    document.getElementById("mensagem-editar").textContent = "Erro ao salvar a oferta"
+                }
+            }catch(err){
+                document.getElementById("mensagem-editar").textContent = "Erro de conexão ao salvar a oferta"
+            }finally{
+                btnSalvar.disabled = false
+                btnSalvar.textContent = "Atualizar"
             }
         })
 

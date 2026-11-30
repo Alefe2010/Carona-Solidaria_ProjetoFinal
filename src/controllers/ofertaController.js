@@ -1,13 +1,11 @@
 import {OfertaService} from "../services/OfertaService.ts"
 import { OfertaCaronaRepository } from "../repositories/OfertaRepository.ts"
-import { UsuarioRepository} from "../repositories/UsuarioRepository.ts"
-import { UsuarioService } from "../services/UsuarioService.ts"
 import jwt from "jsonwebtoken"
+import { VeiculoRepository } from "../repositories/VeiculoRepository.ts"
 
 const ofertaRepository = new OfertaCaronaRepository()
-const usuarioRepository = new UsuarioRepository()
-const usuarioService = new UsuarioService(usuarioRepository)
-const ofertaService = new OfertaService(ofertaRepository)
+const veiculoRepository = new VeiculoRepository()
+const ofertaService = new OfertaService(ofertaRepository, veiculoRepository)
 
 
 export const buscarOfertas = async(req, res)=>{
@@ -19,61 +17,93 @@ export const buscarOfertas = async(req, res)=>{
     }
 }
 export const criarOferta = async (req, res)=> {
-    const {numeroVagas, destino, origem, dataHora, placa} = req.body
-    const token = req.cookie.token
-    const emailUser = jwt.verify(token, process.env.jwt_secret).email
-    const idUser = usuarioService.buscarPorEmail(emailUser).idUsuario 
+    try{
+        const {numeroVagas, destino, origem, dataHora, placa} = req.body
+        const token = req.cookies?.token
+        const CPF = jwt.verify(token, process.env.jwt_secret).CPF
 
-
-    if(!numeroVagas|| !destino || !origem || !dataHora || !placa){
-        res.status(400).json({message: "Dados inválidos!"})
+        if(!numeroVagas|| !destino || !origem || !dataHora || !placa){
+            return res.status(400).json({message: "Dados inválidos!"})
+        }
+    
+        await ofertaService.criarOferta(numeroVagas, origem, destino, dataHora, CPF, placa)
+        return res.status(200).json({message: "Cadastro de Oferta completo!"})
     }
-
-    await OfertaService.cadastrarOferta(numeroVagas, origem, destino, dataHora, idUser, placa)
-    res.status(200).json({message: "Cadastro de Oferta completo!"})
+    catch(err){
+        return res.status(err.status || 500).json({ message: err.message || "Erro interno do servidor" })
+    }
 }
 
 export const atualizarDados = async(req, res) => {
-    const {origem, destino, dataHora, qntdVagas} = req.body
-    const idOferta = req.params.id
-    const dadosOferta = {origem: origem, destino: destino, dataHora: dataHora, qntdVagas: qntdVagas}
-    
-    await OfertaService.atualizarDados(idOferta, dadosOferta)
-    
-    return res.status(200).json({message: "Atualizado!"})
+    try{
+        const token = req.cookies?.token
+        const cpf = jwt.verify(token, process.env.jwt_secret).CPF
+        const {origem, destino, dataHorario, numeroVagas} = req.body
+        const idOferta = req.params.id
+        const dadosOferta = {origem: origem, destino: destino, dataHorario: dataHorario, numeroVagas: numeroVagas}
+        
+        await ofertaService.atualizarDados(idOferta, dadosOferta, cpf)
+        
+        return res.status(200).json({message: "Atualizado!"})
+    }
+    catch(err){
+        return res.status(err.status || 500).json({ message: err.message || "Erro interno do servidor" })
+    }
 }
 
 export const buscarPorId = async(req, res) => {
-    const oferta = await OfertaService.buscarPorId(req.params.id)
-    return res.status(200).json({oferta: oferta, message: "Busca concluída"})
+    try {
+        const idOferta = req.params.id
+        const oferta = await ofertaService.buscarPorId(idOferta)
+        return res.status(200).json({oferta: oferta, message: "Busca concluída"})
+        
+    } 
+    catch (err) {
+        return res.status(err.status || 500).json({ message: err.message || "Erro interno do servidor" })
+    }
 
 }
 
 export const filtrarOfertas = async(req, res) => {
-    const filtros = req.body
-    const ofertasFiltradas = await OfertaService.filtrarOfertas(filtros)
-    return res.status(200).json({ofertasFiltradas: ofertasFiltradas})
+    try {
+        const filtros = req.body
+        const ofertasFiltradas = await ofertaService.filtroOfertas(filtros)
+        return res.status(200).json({ofertasFiltradas: ofertasFiltradas})
+    } catch (err) {
+        return res.status(err.status || 500).json({ message: err.message || "Erro interno do servidor" })
+    }
 }
 
 export const excluirOferta = async(req, res)=>{
-    await OfertaService.excluirOferta(req.params.id)
-    return res.status(200).json({message: "Deletado com sucesso!"})
+    try {
+        const idOferta = req.params.id
+        const token = req.cookies?.token
+        const cpf = jwt.verify(token, process.env.jwt_secret).CPF
+        await ofertaService.excluirOferta(idOferta, cpf)
+        return res.status(200).json({message: "Deletado com sucesso!"})
+        
+    } catch (err) {
+        return res.status(err.status || 500).json({ message: err.message || "Erro interno do servidor" })
+    }
 }
 
 export const buscarOfertasDeUsuario = async (req, res) =>{
     try{
         const token = req.cookies?.token
-        const payload = jwt.verify(token, process.env.jwt_secret)
-        const idUser = payload.CPF
-        const ofertas =  await ofertaService.buscarOfertasDeUsuario(idUser)
+        const cpf = jwt.verify(token, process.env.jwt_secret).CPF
+        const ofertas =  await ofertaService.buscarOfertasDeUsuario(cpf)
         if(!ofertas){return res.status(404).json({message: "Não encontrado"})}
         return res.status(200).json({ofertas: ofertas})
     }
     catch(err){
-        return res.status(500).json({message: "Erro interno do servidor"})
+        return res.status(err.status || 500).json({ message: err.message || "Erro interno do servidor" })
     }
 }
 
 export const qntdOfertasUsuario = async(req, res)=>{
-    
+    try {
+    } catch (err) {
+        return res.status(err.status || 500).json({ message: err.message || "Erro interno do servidor" })
+        
+    }
 }

@@ -42,7 +42,7 @@ export default class VeiculoService{
         const veiculosUsuario = await this.veiculoRepo.buscarVeiculosUsuario(CPF)
         if(!veiculosUsuario?.some(veiculo => veiculo.placa === placa)){throw Object.assign(new Error("Sem permissão para atualização dos dados"), { status: 403 })}
 
-        const atributos = ["placa", "cor", "modelo", "qntdAcentos"]
+        const atributos = ["placa", "cor", "modelo", "qtd_acentos"]
         const dadosValidos: Record<string, any> = {}
 
         for(const atributo of atributos){
@@ -63,6 +63,7 @@ export default class VeiculoService{
         if(!existVeiculo){throw Object.assign(new Error("Veículo não encontrado"), { status: 404 })}
 
         const veiculosUsuario = await this.veiculoRepo.buscarVeiculosUsuario(CPF)
+        
         if(!veiculosUsuario?.some(veiculo => veiculo.placa === placa)){throw Object.assign(new Error("Sem autorização para excluir o veículo"), { status: 403 })}
 
         await this.veiculoRepo.excluirVeiculo(placa)
