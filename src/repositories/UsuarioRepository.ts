@@ -28,7 +28,6 @@ export class UsuarioRepository {
         return usuarios[0] || null
 
     }  
-
     async atualizarDados(cpf: string, dados: Record<string, any>): Promise<void> {
 
         const queryAtualizaDadosUser = `UPDATE USUARIO SET nome = ?, telefone = ?, dataNasc = ?, email = ? WHERE CPF = ?`;

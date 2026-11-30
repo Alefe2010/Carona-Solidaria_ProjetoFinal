@@ -1,0 +1,205 @@
+:root {
+    --fundo: #f3f4f6;
+    --superficie: #ffffff;
+    --borda: #e5e7eb;
+    --texto: #111a38;
+    --texto-suave: #5f677a;
+    --laranja: #e17100;
+    --laranja-escuro: #b85c00;
+    --laranja-claro: #fdf0e0;
+    --azul: #162556;
+    --azul-hover: #223574;
+    --azul-claro: #e4e8f5;
+}
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background-color: var(--fundo);
+    color: var(--texto);
+    display: flex;
+}
+
+a:focus-visible {
+    outline: 2px solid var(--laranja);
+    outline-offset: 2px;
+}
+
+.lateral {
+    width: 240px;
+    height: 100vh;
+    background-color: var(--azul);
+    padding: 30px 20px;
+    position: fixed;
+    left: 0;
+    top: 0;
+}
+
+.logo {
+    color: white;
+    font-size: 25px;
+    margin-bottom: 45px;
+    font-family: "Anton", sans-serif;
+    text-align: center;
+}
+
+.menu h2 {
+    color: white;
+    font-size: 17px;
+    margin: 0 0 15px;
+}
+
+.menu a {
+    display: block;
+    color: #cccccc;
+    text-decoration: none;
+    padding: 15px 12px;
+    margin-bottom: 8px;
+    border-radius: 7px;
+    font-size: 14px;
+}
+
+.menu a:hover { background-color: var(--azul-hover); color: white; }
+
+.menu a.ativo {
+    background-color: var(--azul-hover);
+    color: white;
+    box-shadow: inset 3px 0 0 var(--laranja);
+}
+
+.sair {
+    position: absolute;
+    bottom: 25px;
+    left: 20px;
+    right: 20px;
+}
+
+.sair a {
+    display: block;
+    padding: 14px;
+    text-align: center;
+    background-color: var(--azul-hover);
+    color: white;
+    text-decoration: none;
+    border-radius: 7px;
+    font-size: 14px;
+}
+
+.conteudo {
+    margin-left: 240px;
+    padding: 35px;
+    width: calc(100% - 240px);
+    max-width: 1100px;
+}
+
+.topo h1 { font-size: 25px; margin: 0; }
+.topo p { color: var(--texto-suave); font-size: 14px; margin: 8px 0 28px; }
+
+.lista-topo h2 { font-size: 19px; margin: 0 0 16px; }
+
+.oferta {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr auto;
+    gap: 28px;
+    align-items: center;
+    background: var(--superficie);
+    border: 1px solid var(--borda);
+    border-radius: 10px;
+    padding: 22px;
+    margin-bottom: 14px;
+    color: inherit;
+    text-decoration: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.oferta:hover {
+    border-color: var(--laranja);
+    box-shadow: 0 4px 14px rgba(22, 37, 86, 0.08);
+}
+
+.trajeto { position: relative; padding-left: 26px; }
+
+.trajeto::before {
+    content: "";
+    position: absolute;
+    left: 5px;
+    top: 9px;
+    bottom: 9px;
+    width: 2px;
+    background: var(--borda);
+}
+
+.parada { position: relative; font-size: 15px; font-weight: bold; }
+.parada + .parada { margin-top: 18px; }
+
+.parada::before {
+    content: "";
+    position: absolute;
+    left: -26px;
+    top: 3px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    border: 2px solid var(--laranja);
+    background: white;
+}
+
+.parada.destino::before { background: var(--laranja); }
+
+.parada small {
+    display: block;
+    font-weight: normal;
+    font-size: 13px;
+    color: var(--texto-suave);
+    margin-top: 3px;
+}
+
+.motorista { display: flex; align-items: center; gap: 12px; }
+
+.avatar {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+}
+
+.motorista strong { display: block; font-size: 14px; }
+.motorista span { display: block; font-size: 13px; color: var(--texto-suave); margin-top: 3px; }
+
+.reserva { text-align: right; }
+
+.vagas {
+    display: inline-block;
+    margin: 0 0 14px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: var(--azul-claro);
+    color: var(--azul);
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.vagas.ultima { background: var(--laranja-claro); color: #9a4f00; }
+
+.reserva strong {
+    display: block;
+    font-size: 14px;
+    color: var(--azul);
+}
+
+.oferta:hover .reserva strong { color: var(--laranja); }
+
+@media (max-width: 960px) {
+    .oferta { grid-template-columns: 1fr; gap: 18px; }
+    .reserva { text-align: left; }
+}
+
+@media (max-width: 760px) {
+    body { display: block; }
+    .lateral { position: static; width: 100%; height: auto; padding: 20px; }
+    .logo { margin-bottom: 20px; }
+    .sair { position: static; margin-top: 12px; }
+    .conteudo { margin-left: 0; width: 100%; padding: 22px 16px; }
+}

@@ -12,6 +12,7 @@ function autenticarToken(req, res, next){
             console.log("Token inválido!")
             return res.status(401)
         }
+        req.user = decoded
         next()
     })
 }

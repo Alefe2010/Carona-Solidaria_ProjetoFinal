@@ -5,8 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login</title>
-    <link rel="stylesheet" href="/style.css">
-    <link rel="stylesheet" href="../../public/style.css">
+    <link rel="stylesheet" href="../../public/login.css">
 </head>
 <body>
     <div class="container">
@@ -14,7 +13,7 @@
             <img src="/assets/imagem_logo.png" alt="Imagem da logo">
             <h1>VaiJunto!</h1>
         </div>
-        <form action="/auth/login" method="post">
+        <form action="/auth/login" method="post" id="form-cadastro">
             <div class="form-group">
                 <label for="email">Email:</label>
                 <input type="email" id="email" name="email" placeholder="Email">
@@ -33,6 +32,32 @@
             </div>
         </form>
     </div>
+    <script>
+        const form = document.getElementById('form-cadastro');
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
 
+            const formData = new FormData(form);
+            const dados = Object.fromEntries(formData.entries());
+
+            try {
+                const response = await fetch('/auth/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(dados)
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    window.location.href = result.redirectUrl; // Redireciona após salvar o cookie
+                } else {
+                    alert(result.message || 'Erro ao fazer o login');
+                }
+            } catch (err) {
+                alert('Erro de conexão com o servidor.');
+            }
+        });
+    </script>
 </body>
 </html>

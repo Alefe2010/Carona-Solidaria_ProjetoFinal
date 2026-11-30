@@ -27,18 +27,19 @@ async function login(req, res){
         }
 
         const token = jwt.sign(
-            { email: usuario.email, senha: usuario.senha ,fone: usuario.telefone },
+            { cpf: usuario.CPF, email: usuario.email, nome: usuario.nome },
             process.env.jwt_secret,
             { expiresIn: "10m" }
         );
 
         res.cookie("token", token, {
             httpOnly: true,
-            secure: process.env.jwt_secret === "production",
+            secure: process.env.NODE_ENV === "production",
             maxAge: 15 * 60 * 1000 
         });
         console.log("Logado!");
-        return res.status(200).redirect("/offer")
+            const redirectUrl = !usuario.cnh ? "/passenger" : "/driver";
+            return res.status(200).json({ message: "Sucesso!", redirectUrl });
     } catch(error){
         console.error("Erro no login:", error);
         return res.status(500).json({ erro: "Erro interno ao tentar fazer login." });
@@ -47,7 +48,7 @@ async function login(req, res){
 function logout(req, res) {
   res.clearCookie("token", {
     httpOnly: true,
-    secure: process.env.jwt_secret === "production",
+    secure: process.env.NODE_ENV === "production",
     sameSite: "lax",
   });
   console.log("Logout realizado com sucesso")
@@ -56,37 +57,37 @@ function logout(req, res) {
 }
 
 async function signUp(req, res) {
-console.log(">>> CHEGOU NO NOVO SIGNUP! Body recebido:", req.body);
-  try {
-    const {cpf, nome, telefone, data_nasc, email, senha, cnh} = req.body;
-    const usuarioRepo = new UsuarioRepository();
-    const usuarioService = new UsuarioService(usuarioRepo);
-    await usuarioService.cadastrarUsuario(
-        cpf,
-        nome,
-        telefone, 
-        data_nasc, 
-        email, 
-        senha, 
-        cnh || null
-    );
-    const payload = { cpf: cpf, email: email };
-    const token = jwt.sign(payload, process.env.jwt_secret, { expiresIn: "1d" });
-    res.cookie("token", token, {
-      httpOnly: true,
-      secure: process.env.jwt_secret === "production",
-      sameSite: "lax",
-    });
-    return res.status(201).json({ message: "Cadastro concluído" });
+    console.log(">>> CHEGOU NO NOVO SIGNUP! Body recebido:", req.body);
+    try {
+        const {cpf, nome, telefone, data_nasc, email, senha, cnh} = req.body;
+        const usuarioRepo = new UsuarioRepository();
+        const usuarioService = new UsuarioService(usuarioRepo);
+        const usuario = await usuarioService.cadastrarUsuario(
+            cpf,
+            nome,
+            telefone, 
+            data_nasc, 
+            email, 
+            senha, 
+            cnh || null
+        );
+        const payload = { cpf: cpf, email: email, nome: nome};
+        const token = jwt.sign(payload, process.env.jwt_secret, { expiresIn: "1d" });
+        res.cookie("token", token, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === "production",
+            sameSite: "lax",
+        });
+        const redirectUrl = !(usuario?.cnh || cnh) ? "/passenger" : "/driver";
+        return res.status(201).json({
+            message: "Cadastro realizado com sucesso!",
+            redirectUrl
+        });
     } catch (error) {
-       /* console.error("Erro no signUp:", error);
-        const status = error.statusCode || 500;
-        const message = error.statusCode ? error.message : "Problema interno do servidor";
-        return res.status(status).json({ message }); */
         console.error("DETALHE DO ERRO 500:", error);
         return res.status(500).json({ message: error.message });
     }
-     
+       
 }
 
 export default {login, logout, signUp};
