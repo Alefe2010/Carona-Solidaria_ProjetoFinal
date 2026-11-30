@@ -1,0 +1,524 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>veiculos</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: #f5f6fa;
+            color: #222;
+            display: flex;
+        }
+
+        .lateral {
+            width: 240px;
+            height: 100vh;
+            background-color: #223574;
+            padding: 30px 20px;
+            position: fixed;
+            left: 0;
+            top: 0;
+        }
+
+        .logo {
+            color: white;
+            font-size: 27px;
+            font-weight: bold;
+            margin-bottom: 45px;
+            text-align: center;
+            font-family: "Anton", sans-serif;
+        }
+
+        .logo p {
+            margin: 0;
+        }
+
+        .logo span {
+            color: #ff8c00;
+        }
+
+        .menu a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #cccccc;
+            text-decoration: none;
+            padding: 14px 12px;
+            margin-bottom: 8px;
+            border-radius: 7px;
+            font-size: 14px;
+        }
+
+        .menu a i {
+            font-size: 18px;
+        }
+
+        .menu a:hover, .menu .ativo {
+            background-color: #1a2b60;
+            color: white;
+        }
+
+        .sair {
+            position: absolute;
+            bottom: 25px;
+            left: 20px;
+            right: 20px;
+        }
+
+        .sair a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 14px;
+            background-color: #1a2b60;
+            color: white;
+            text-decoration: none;
+            border-radius: 7px;
+            font-size: 14px;
+        }
+
+        .sair a:hover {
+            background-color: #172653;
+        }
+
+        .conteudo {
+            margin-left: 240px;
+            padding: 35px;
+            width: calc(100% - 240px);
+        }
+
+        .topo {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 35px;
+            color: #352a2a;
+        }
+
+        .topo h1 {
+            font-size: 25px;
+            margin: 0;
+        }
+
+        .topo p {
+            color: #777;
+            font-size: 14px;
+            margin-top: 8px;
+        }
+
+        .btn-novo {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background-color: #ff8c00;
+            color: white;
+            border: none;
+            padding: 13px 20px;
+            border-radius: 7px;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .btn-novo:hover {
+            background-color: #e17100;
+        }
+
+        .informacoes {
+            background-color: white;
+            padding: 23px;
+            border-radius: 10px;
+            border: 1px solid #eeeeee;
+        }
+
+        .busca {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .busca input {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid #dddddd;
+            border-radius: 7px;
+            background-color: #f5f6fa;
+            font-size: 14px;
+        }
+
+        .busca button {
+            background-color: #223574;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 7px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 12px;
+            background-color: #f5f6fa;
+            color: #223574;
+            font-size: 13px;
+        }
+
+        td {
+            padding: 14px 12px;
+            border-bottom: 1px solid #eeeeee;
+            font-size: 14px;
+        }
+
+        .btn-editar, .btn-excluir {
+            padding: 7px 14px;
+            border-radius: 7px;
+            font-size: 13px;
+            font-weight: bold;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-editar {
+            background-color: #223574;
+            color: white;
+        }
+
+        .btn-excluir {
+            background-color: #ff8c00;
+            color: white;
+            margin-left: 6px;
+        }
+
+        .mensagem-erro {
+            color: #e17100;
+            font-size: 14px;
+            margin-top: 15px;
+        }
+
+        dialog {
+            border: none;
+            border-radius: 10px;
+            padding: 25px;
+            width: 100%;
+            max-width: 450px;
+        }
+
+        dialog::backdrop {
+            background-color: rgba(22, 37, 86, 0.6);
+        }
+
+        .campo {
+            display: flex;
+            flex-direction: column;
+            margin-bottom: 14px;
+        }
+
+        .campo label {
+            font-size: 13px;
+            font-weight: bold;
+            color: #223574;
+            margin-bottom: 5px;
+        }
+
+        .campo input {
+            padding: 10px;
+            border: 1px solid #dddddd;
+            border-radius: 7px;
+            background-color: #f5f6fa;
+        }
+
+        .botoes {
+            display: flex;
+            gap: 10px;
+            margin-top: 18px;
+        }
+
+        .btn-salvar {
+            flex: 1;
+            background-color: #ff8c00;
+            color: white;
+            border: none;
+            padding: 12px;
+            border-radius: 7px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .btn-cancelar {
+            flex: 1;
+            background-color: #eeeeee;
+            color: #222;
+            border: none;
+            padding: 12px;
+            border-radius: 7px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="lateral">
+        <div class="logo">
+            <p>Vai<span>Junto!</span></p>
+        </div>
+
+        <div class="menu">
+            <a href="/offer">
+                <i class="bi bi-search"></i>
+                <span>ofertas</span>
+            </a>
+            <a href="/offer/create">
+                <i class="bi bi-plus-circle"></i>
+                <span>publicar oferta</span>
+            </a>
+            <a href="/vehicles" class="ativo">
+                <i class="bi bi-car-front"></i>
+                <span>veiculos</span>
+            </a>
+            <a href="pontos_encontro.html">
+                <i class="bi bi-geo-alt"></i>
+                <span>pontos de encontro</span>
+            </a>
+            <a href="solicitacoes_recebidas.html">
+                <i class="bi bi-inbox"></i>
+                <span>solicitacoes recebidas</span>
+            </a>
+            <a href="historico.html">
+                <i class="bi bi-clock-history"></i>
+                <span>minhas corridas</span>
+            </a>
+            <a href="/offer/my-offers">
+                <i class="bi bi-list-ul"></i>
+                <span>minhas ofertas</span>
+            </a>
+            <a href="avaliacoes.html">
+                <i class="bi bi-star"></i>
+                <span>avaliacoes</span>
+            </a>
+            <a href="detalhe_usuario.html">
+                <i class="bi bi-person-circle"></i>
+                <span>meu perfil</span>
+            </a>
+        </div>
+
+        <div class="sair">
+            <a href="/auth/logout">
+                <i class="bi bi-box-arrow-left"></i>
+                <span>sair da conta</span>
+            </a>
+        </div>
+    </div>
+
+    <div class="conteudo">
+        <div class="topo">
+            <div>
+                <h1>meus veiculos</h1>
+                <p>cadastre e gerencie os veiculos da sua conta</p>
+            </div>
+            <button type="button" class="btn-novo" id="btn-novo-veiculo" onclick="document.getElementById('dialog-criar').showModal()">
+                <i class="bi bi-plus-lg"></i>
+                novo veiculo
+            </button>
+        </div>
+
+        <div class="informacoes" id="tabela-rolagem">
+            <form action="" method="get" class="busca">
+                <input type="text" name="busca" placeholder="pesquisar por placa, modelo ou cor...">
+                <button type="submit">pesquisar</button>
+            </form>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>placa</th>
+                        <th>modelo</th>
+                        <th>cor</th>
+                        <th>assentos</th>
+                        <th>acoes</th>
+                    </tr>
+                </thead>
+                <tbody id="veiculos"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <dialog id="dialog-criar">
+        <form id="form-criar">
+            <h3>novo veiculo</h3>
+            <p>informe os dados do seu veiculo</p>
+
+            <div class="campo">
+                <label for="criar-placa">placa</label>
+                <input type="text" name="placa" id="criar-placa" maxlength="8" placeholder="ABC-1D23" required>
+            </div>
+            <div class="campo">
+                <label for="criar-modelo">modelo</label>
+                <input type="text" name="modelo" id="criar-modelo" required>
+            </div>
+            <div class="campo">
+                <label for="criar-cor">cor</label>
+                <input type="text" name="cor" id="criar-cor" required>
+            </div>
+            <div class="campo">
+                <label for="criar-assentos">quantidade de assentos</label>
+                <input type="number" name="qtd_acentos" id="criar-assentos" min="1" required>
+            </div>
+
+            <p id="mensagem-criar" class="mensagem-erro"></p>
+
+            <div class="botoes">
+                <button type="submit" class="btn-salvar">cadastrar veiculo</button>
+                <button type="submit" class="btn-cancelar" formmethod="dialog" formnovalidate>cancelar</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="dialog-editar">
+        <form id="form-editar">
+            <h3>editar veiculo</h3>
+            <p>altere as informacoes do seu veiculo</p>
+
+            <input type="hidden" name="placaOriginal" id="editar-placa-original">
+
+            <div class="campo">
+                <label for="editar-placa">placa</label>
+                <input type="text" name="placa" id="editar-placa" maxlength="8" required>
+            </div>
+            <div class="campo">
+                <label for="editar-modelo">modelo</label>
+                <input type="text" name="modelo" id="editar-modelo" required>
+            </div>
+            <div class="campo">
+                <label for="editar-cor">cor</label>
+                <input type="text" name="cor" id="editar-cor" required>
+            </div>
+            <div class="campo">
+                <label for="editar-assentos">quantidade de assentos</label>
+                <input type="number" name="qtd_acentos" id="editar-assentos" min="1" required>
+            </div>
+
+            <p id="mensagem-editar" class="mensagem-erro"></p>
+
+            <div class="botoes">
+                <button type="submit" class="btn-salvar">salvar alteracoes</button>
+                <button type="submit" class="btn-cancelar" formmethod="dialog" formnovalidate>cancelar</button>
+            </div>
+        </form>
+    </dialog>
+
+    <script>
+        const tbodyVeic = document.getElementById("veiculos")
+        const divTabelaVeic = document.getElementById("tabela-rolagem")
+        async function buscarMeusVeiculos() {
+            try {
+                const response = await fetch("/api/veiculos/meus-veiculos")
+                if (!response.ok) {
+                    adicionarParagrafo(divTabelaVeic, "Erro interno ao buscar veículos")
+                    console.error("Erro ao buscar veículos:", response.status)
+                    return
+                }
+                const data = await response.json()
+                const veiculos = Array.isArray(data) ? data : (data.veiculos ?? [])
+                renderizarVeic(veiculos)
+            } catch (err) {
+                console.error("Erro de conexão:", err)
+                adicionarParagrafo(divTabelaVeic, "Erro de conexão")
+                return
+            }
+        }
+
+        function adicionarParagrafo(objDom,texto){
+            const paragrafo = document.createElement("p")
+            paragrafo.textContent = texto
+            paragrafo.setAttribute("class", "mensagem-erro")
+            objDom.appendChild(paragrafo)
+        }
+
+        function renderizarVeic(veiculos){
+            if(veiculos.length === 0){
+                tbodyVeic.innerHTML = "<tr><td colspan='5'>Sem veículo. Cadastre algum veículo</td></tr>"
+                return
+            }
+            tbodyVeic.innerHTML = veiculos.map(veiculo => `
+                <tr>
+                    <td>${veiculo.placa}</td>
+                    <td>${veiculo.modelo}</td>
+                    <td>${veiculo.cor}</td>
+                    <td>${veiculo.qtd_acento}</td>
+                    <td>
+                        <button type="button" class="btn-editar" data-placa="${veiculo.placa}">editar</button>
+                        <button type="button" class="btn-excluir" data-placa="${veiculo.placa}">excluir</button>
+                    </td>
+                </tr>
+            `).join("")
+        }
+
+        const dialogEditar = document.getElementById("dialog-editar")
+
+        tbodyVeic.addEventListener("click", async function(e){
+            const botao = e.target
+
+            if(botao.classList.contains("btn-editar")){
+                const celulas = botao.closest("tr").children
+                document.getElementById("editar-placa-original").value = botao.dataset.placa
+                document.getElementById("editar-placa").value = celulas[0].textContent
+                document.getElementById("editar-modelo").value = celulas[1].textContent
+                document.getElementById("editar-cor").value = celulas[2].textContent
+                document.getElementById("editar-assentos").value = celulas[3].textContent
+                document.getElementById("mensagem-editar").textContent = ""
+                dialogEditar.showModal()
+            }
+
+            if(botao.classList.contains("btn-excluir")){
+                if(!confirm("Deseja excluir este veículo?")){return}
+                const response = await fetch("/api/veiculos/" + botao.dataset.placa, {method: "DELETE"})
+                if(response.ok){
+                    botao.closest("tr").remove()
+                }else{
+                    alert("Erro ao excluir o veículo")
+                }
+            }
+        })
+
+        document.getElementById("form-editar").addEventListener("submit", async function(e){
+            if(e.submitter.classList.contains("btn-cancelar")){return}
+            e.preventDefault()
+            const dados = Object.fromEntries(new FormData(this))
+            const response = await fetch("/api/veiculos/" + dados.placaOriginal, {
+                method: "PUT",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify(dados)
+            })
+            if(response.ok){
+                dialogEditar.close()
+                buscarMeusVeiculos()
+            }else{
+                document.getElementById("mensagem-editar").textContent = "Erro ao salvar o veículo"
+            }
+        })
+
+        buscarMeusVeiculos()
+    </script>
+</body>
+</html>
