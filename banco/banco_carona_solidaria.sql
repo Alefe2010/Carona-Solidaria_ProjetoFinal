@@ -6,7 +6,7 @@ create table usuario(
     senha char(8) not null,
     telefone char(13) not null,
     email varchar(100) not null,
-    data_nasc date not null,
+    dataNasc date not null,
     nome varchar(60) not null,
     cnh char(11) null
 );
@@ -40,35 +40,39 @@ create table solicitacao(
     idOferta int not null,
     CPF char(14) not null,
     check(situacao in('PENDENTE', 'ACEITA', 'NEGADA')),
-    foreign key(idPontoEncontro) references pontoEncontro(idPonto_encontro)
+    foreign key(idPontoEncontro) references pontoEncontro(idPontoEncontro),
     foreign key(idOferta) references ofertaCarona(idOferta),
     foreign key(CPF) references usuario(CPF)
 );
 
 create table corrida(
     idCorrida int auto_increment primary key,
-    data_hora_final datetime default null,
+    dataHoraFinal datetime default null,
     situacao varchar(12) check (situacao in ('EM ANDAMENTO', 'FINALIZADA')),
     idOferta int not null,
     foreign key(idOferta) references ofertaCarona(idOferta)
 );
 
 create table pontoEncontro(
-    idPonto_encontro int auto_increment primary key,
+    idPontoEncontro int auto_increment primary key,
     bairro varchar(40) not null,
     rua varchar(40) not null,
-    ponto_referencia varchar(40) not null
+    pontoReferencia varchar(40) not null
 );
 
 create table avaliacao(
     idAvaliacao int auto_increment primary key,
     comentario varchar(60) null,
     nota decimal(3, 2) not null,
-    tipoAvaliador varchar(10) check(tipoAvaliador in ('PASSAGEIRO', 'MOTORISTA'))
+    tipoAvaliador varchar(10) check(tipoAvaliador in ('PASSAGEIRO', 'MOTORISTA')),
+    idCorrida int not null,
+    CPF char(14) not null,
+    foreign key(idCorrida) references corrida(idCorrida),
+    foreign key(CPF) references usuario(CPF)
 );
 
 
-INSERT INTO usuario (CPF, nome, telefone, data_nasc, email, senha, cnh) VALUES
+INSERT INTO usuario (CPF, nome, telefone, dataNasc, email, senha, cnh) VALUES
 ('123.456.789-01', 'Lucas da Silva Gomes', '82 99123-4567', '1992-05-14', 'lucas.silva@gmail.com', '12345678', '01234567890'),
 ('234.567.890-12', 'Maria Gomes Souza', '82 98876-5432', '1954-11-13', 'mariana.costa@gmail.com', '12345678', '98765432109'),
 ('345.678.901-23', 'Alefe Matheus Souza', '82 99654-3210', '2001-02-09', 'pedro.santos@gmail.com', '12345678', NULL),
@@ -120,7 +124,7 @@ INSERT INTO solicitacao (idSolicitacao, situacao, idOferta, CPF) VALUES
 (10, 'PENDENTE', 10, '124.466.129-45');
 
 
-INSERT INTO corrida (idCorrida, data_hora_final, situacao, idOferta) VALUES
+INSERT INTO corrida (idCorrida, dataHoraFinal, situacao, idOferta) VALUES
 (1, NULL, 'EM ANDAMENTO', 1),
 (2, NULL, 'EM ANDAMENTO', 2),
 (3, NULL, 'EM ANDAMENTO', 3),
@@ -133,7 +137,7 @@ INSERT INTO corrida (idCorrida, data_hora_final, situacao, idOferta) VALUES
 (10, NULL, 'EM ANDAMENTO', 10);
 
 
-INSERT INTO pontoEncontro (idPonto_encontro, bairro, rua, ponto_referencia) VALUES
+INSERT INTO pontoEncontro (idPontoEncontro, bairro, rua, pontoReferencia) VALUES
 (1, 'Jatiuca', 'Rua C', 'Super Mercado'),
 (2, 'Benedito Bentes', 'Rua B', 'Farmarcia'),
 (3, 'Centro', 'Rua A', 'Escola'),
@@ -146,14 +150,14 @@ INSERT INTO pontoEncontro (idPonto_encontro, bairro, rua, ponto_referencia) VALU
 (10, 'Planalto', 'Rua Direta', 'Escola');
 
 
-INSERT INTO avaliacao (idAvaliacao, comentario, nota, tipoAvaliador) VALUES
-(1, NULL, 1, 'PASSAGEIRO'),
-(2, NULL, 3, 'PASSAGEIRO'),
-(3, NULL, 1, 'PASSAGEIRO'),
-(4, NULL, 4, 'PASSAGEIRO'),
-(5, NULL, 3, 'PASSAGEIRO'),
-(6, NULL, 2, 'MOTORISTA'),
-(7, NULL, 5, 'MOTORISTA'),
-(8, NULL, 5, 'MOTORISTA'),
-(9, NULL, 4, 'MOTORISTA'),
-(10, NULL, 1, 'MOTORISTA');
+INSERT INTO avaliacao (idAvaliacao, comentario, nota, tipoAvaliador, idCorrida, CPF) VALUES
+(1, NULL, 1, 'PASSAGEIRO', 1, '123.456.789-01'),
+(2, NULL, 3, 'PASSAGEIRO', 2, '234.567.890-12'),
+(3, NULL, 1, 'PASSAGEIRO', 3, '345.678.901-23'),
+(4, NULL, 4, 'PASSAGEIRO', 4, '456.789.012-34'),
+(5, NULL, 3, 'PASSAGEIRO', 5, '567.890.123-45'),
+(6, NULL, 2, 'MOTORISTA', 6, '124.466.129-45'),
+(7, NULL, 5, 'MOTORISTA', 7, '234.567.890-12'),
+(8, NULL, 5, 'MOTORISTA', 8, '456.789.012-34'),
+(9, NULL, 4, 'MOTORISTA', 9, '567.890.123-45'),
+(10, NULL, 1, 'MOTORISTA', 10, '764.453.145-45');

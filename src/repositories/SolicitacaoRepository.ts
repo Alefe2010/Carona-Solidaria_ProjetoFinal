@@ -6,7 +6,7 @@ export class SolicitacaoRepository {
     constructor(){}
 
     async cadastrarSolicitacao(horario: string, idPontoEncontro: number, idOferta: number, CPF: string): Promise<void> {
-        const queryCadastro = `INSERT INTO SOLICITACAO (horario, idPontoEncontro, idOferta, CPF) VALUES (?, ?, ?)`;
+        const queryCadastro = `INSERT INTO SOLICITACAO (horario, idPontoEncontro, idOferta, CPF) VALUES (?, ?, ?, ?)`;
         const valores = [horario, idPontoEncontro, idOferta, CPF];
 
         await db.execute(queryCadastro, valores);
@@ -49,7 +49,7 @@ export class SolicitacaoRepository {
     }
 
     public async mudarSituacaoNegado(idSolicitacao: number): Promise<void>{
-        const queryMudarSitNeg = 'UPDATE solicitacao SET situacao = "NEGADO " WHERE idSolicitacao = ?'
+        const queryMudarSitNeg = 'UPDATE solicitacao SET situacao = "NEGADA" WHERE idSolicitacao = ?'
         await db.execute(queryMudarSitNeg, [idSolicitacao])
     }
 
@@ -70,7 +70,7 @@ export class SolicitacaoRepository {
 
     }
     public async filtrarPassageirosOferta(idOferta: number): Promise<Usuario[]>{
-        const queryFiltro = `SELECT us.CPF, us.nome, us.email FROM solicitacao AS sol INNER JOIN usuario AS us ON sol.CPF = us.CPF WHERE sol.idOferta = ? AND sol.situacao = 'ACEITO'`
+        const queryFiltro = `SELECT us.CPF, us.nome, us.email FROM solicitacao AS sol INNER JOIN usuario AS us ON sol.CPF = us.CPF WHERE sol.idOferta = ? AND sol.situacao = 'ACEITA'`
 
         const [rows] = await db.execute(queryFiltro, [idOferta])
         const usuarios = rows as Usuario[]

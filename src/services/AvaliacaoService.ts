@@ -9,14 +9,14 @@ export class AvaliacaoService {
         this.AvaliacaoRepo = AvaliacaoRepo 
     }
     public async fazerAvaliacao(idCorrida: number, nota: number, 
-    comentario: string, tipoAvaliador: string, idUsuario: number): Promise<void> {
+    comentario: string, tipoAvaliador: string, idUsuario: string): Promise<void> {
         await this.AvaliacaoRepo.criarAvaliacao(idCorrida, nota, comentario, tipoAvaliador, idUsuario)
     }
-    public async filtrarAvaliacoes(idUsuario: number): Promise<Avaliacao[]> {
+    public async filtrarAvaliacoes(idUsuario: string): Promise<Avaliacao[]> {
         const avaliacoes = await this.AvaliacaoRepo.filtrarAvaliacaoUsuario(idUsuario)
         return avaliacoes
     }
-    public async mediaAvaliacoes(idUsuario: number): Promise<Number> {
+    public async mediaAvaliacoes(idUsuario: string): Promise<Number> {
         const avaliacoes = await this.filtrarAvaliacoes(idUsuario);      
         let soma = 0
         let quantidadeValida = 0

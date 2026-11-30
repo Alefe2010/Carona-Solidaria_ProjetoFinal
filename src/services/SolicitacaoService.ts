@@ -29,18 +29,21 @@ export class SolicitacaoService {
     // completo
     public async cadastrarSolicitacao(horario: string, idPontoEncontro:number, idOferta:number, cpf:string): Promise<void> {
 
-        if(!cpf || !horario || !idOferta || idPontoEncontro){throw Object.assign(new Error("Dados inválidos. Preencha todos"), { status: 400 })}
+        if(!cpf || !horario || !idOferta || !idPontoEncontro){throw Object.assign(new Error("Dados inválidos. Preencha todos"), { status: 400 })}
         let existOffer = await this.ofertaService.buscarPorId(idOferta)
         let existPontoEnc = await this.pontoEncontroService.buscarPorId(idPontoEncontro)
         
         if(!existOffer){throw Object.assign(new Error("Oferta não encontrada"), { status: 404 })}
         if(!existPontoEnc){throw Object.assign(new Error("Ponto de encontro não encontrado. Cadastre um"), { status: 404 })}
-        if(existOffer.idMotorista === cpf){throw Object.assign(new Error("Não pode solicitar uma carona para sua própria carona!"), { status: 403 })}
+        if(existOffer.CPF === cpf){throw Object.assign(new Error("Não pode solicitar uma carona para sua própria carona!"), { status: 403 })}
 
         // validar se o horario fornecido não é antes do horário da corrida
-        let dataHoraOfertaIso: string = existOffer.dataHora.replace(" ", "T") + "Z"
-        const dataHoraOferta: Date = new Date(dataHoraOfertaIso)
-        const dataHoraSol: Date = new Date(`${dataHoraOfertaIso.slice(0, 11)}${horario}Z`)
+        const dataHoraOferta: Date = new Date(existOffer.dataHorario)
+        const [hora, minuto] = horario.split(":").map(Number)
+        const dataHoraSol: Date = new Date(dataHoraOferta)
+        dataHoraSol.setHours(hora ?? NaN, minuto ?? NaN, 0, 0)
+
+        if(Number.isNaN(dataHoraSol.getTime())){throw Object.assign(new Error("Horário inválido"), { status: 400 })}
     
         const diffMs: number = dataHoraSol.getTime() - dataHoraOferta.getTime(); 
 
@@ -78,7 +81,7 @@ export class SolicitacaoService {
                 dadosValidos[atributo] = dados[atributo]
             }
         }
-        if(Object.keys(dados).length === 0){throw Object.assign(new Error("Não há como atualizar sem nenhum dado válido"), { status: 400 })}
+        if(Object.keys(dadosValidos).length === 0){throw Object.assign(new Error("Não há como atualizar sem nenhum dado válido"), { status: 400 })}
 
         await this.solicitacaoRepo.atualizarDados(idSolicitacao, dadosValidos)
 
@@ -92,7 +95,7 @@ export class SolicitacaoService {
         
         if(!existSol){throw Object.assign(new Error("Não foi possível encontrar a solicitação. Não existe."), { status: 404 })}
 
-        if(existSol.CPF != cpf){throw Object.assign(new Error("Sem autorização para excluir a solicitação"), { status: 403 })}
+        if(existSol.CPF !== cpf){throw Object.assign(new Error("Sem autorização para excluir a solicitação"), { status: 403 })}
 
         await this.solicitacaoRepo.excluirSolicitacao(idSolicitacao)
     }
@@ -104,19 +107,22 @@ export class SolicitacaoService {
         const existSolicitacao = await this.solicitacaoRepo.buscarPorId(idSolicitacao)
 
         if(!existSolicitacao){throw Object.assign(new Error("Solicitação não encontrada"), { status: 404 })}
-        
-        if(existSolicitacao.CPF === cpf){throw Object.assign(new Error("Não possui a autorização de mudança"), { status: 403 })}
 
-        const solicAceitas = await this.solicitacaoRepo.buscarSolicitacoesAceitas(existSolicitacao.idOferta)
         const oferta = await this.ofertaService.buscarPorId(existSolicitacao.idOferta)
 
-        const vagas = oferta?.numeroVagas ?? 0
+        if(!oferta){throw Object.assign(new Error("Oferta não encontrada"), { status: 404 })}
+        
+        if(oferta.CPF !== cpf){throw Object.assign(new Error("Não possui a autorização de mudança"), { status: 403 })}
+
+        const solicAceitas = await this.solicitacaoRepo.buscarSolicitacoesAceitas(existSolicitacao.idOferta)
+
+        const vagas = oferta.numeroVagas ?? 0
         
         if(solicAceitas.length >= vagas ){
             throw Object.assign(new Error("Não é possível aceitar a solicitação. Todas as vagas da oferta já foram preenchidas."), { status: 409 })
         }
 
-        this.solicitacaoRepo.mudarSituacaoAceito(idSolicitacao)
+        await this.solicitacaoRepo.mudarSituacaoAceito(idSolicitacao)
     }
 
     // completo
@@ -127,10 +133,14 @@ export class SolicitacaoService {
         const existSolicitacao = await this.solicitacaoRepo.buscarPorId(idSolicitacao)
 
         if(!existSolicitacao){throw Object.assign(new Error("Solicitação não encontrada"), { status: 404 })}
-        
-        if(existSolicitacao.CPF === cpf){throw Object.assign(new Error("Não possui a autorização de mudança"), { status: 403 })}
 
-        this.solicitacaoRepo.mudarSituacaoNegado(idSolicitacao)
+        const oferta = await this.ofertaService.buscarPorId(existSolicitacao.idOferta)
+
+        if(!oferta){throw Object.assign(new Error("Oferta não encontrada"), { status: 404 })}
+        
+        if(oferta.CPF !== cpf){throw Object.assign(new Error("Não possui a autorização de mudança"), { status: 403 })}
+
+        await this.solicitacaoRepo.mudarSituacaoNegado(idSolicitacao)
     }
 
     //completo

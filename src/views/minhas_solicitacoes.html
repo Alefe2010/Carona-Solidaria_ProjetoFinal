@@ -367,6 +367,7 @@
                         <tr>
                             <th>ID</th>
                             <th>Oferta</th>
+                            <th>Horário</th>
                             <th>Situação</th>
                             <th>Ações</th>
                         </tr>
@@ -385,16 +386,12 @@
             <p class="texto-dialog">Altere os dados da sua solicitação.</p>
 
             <div class="campo-dialog">
-                <label for="editar-oferta" class="rotulo-dialog">Oferta (ID):</label>
-                <input type="number" name="idOferta" id="editar-oferta" class="entrada-dialog" min="1" required>
+                <label for="editar-horario" class="rotulo-dialog">Horário:</label>
+                <input type="time" name="horario" id="editar-horario" class="entrada-dialog" required>
             </div>
             <div class="campo-dialog">
-                <label for="editar-situacao" class="rotulo-dialog">Situação:</label>
-                <select name="situacao" id="editar-situacao" class="entrada-dialog" required>
-                    <option value="PENDENTE">Pendente</option>
-                    <option value="ACEITA">Aceita</option>
-                    <option value="NEGADA">Negada</option>
-                </select>
+                <label for="editar-ponto" class="rotulo-dialog">Ponto de encontro:</label>
+                <select name="idPontoEncontro" id="editar-ponto" class="entrada-dialog" required></select>
             </div>
 
             <p id="mensagem-editar" class="mensagem-dialog"></p>
@@ -426,9 +423,12 @@
         const dialogEditar = document.getElementById("dialog-editar")
         const formEditar = document.getElementById("form-editar")
         const mensagemEditar = document.getElementById("mensagem-editar")
+        const inputEditarHorario = document.getElementById("editar-horario")
+        const selectPontoEnc = document.getElementById("editar-ponto")
         const dialogExcluir = document.getElementById("dialog-excluir")
         const formExcluir = document.getElementById("form-excluir")
         const mensagemExcluir = document.getElementById("mensagem-excluir")
+        const textoExcluirNumero = document.getElementById("excluir-numero")
         let idSelecionado = null
 
         async function buscarMinhasSolicitacoes(){
@@ -448,6 +448,29 @@
             }
         }
 
+        async function buscarPontosEncontro(){
+            try{
+                const response = await fetch("/api/pontosEncontro")
+                if(!response.ok){throw new Error()}
+                const data = await response.json()
+                const pontos = Array.isArray(data) ? data : data.pontosEncontro
+                if(pontos.length === 0){
+                    selectPontoEnc.innerHTML = `<option value="">Sem nenhum ponto para carregar</option>`
+                    return
+                }
+                selectPontoEnc.innerHTML = pontos.map(ponto => `
+                    <option value="${ponto.idPontoEncontro}">${ponto.bairro}, ${ponto.rua}, ${ponto.pontoReferencia}</option>
+                `).join("")
+            }catch(err){
+                selectPontoEnc.innerHTML = `<option value="">Erro ao carregar pontos de encontro</option>`
+            }
+        }
+
+        async function lerErro(response, padrao){
+            const corpo = await response.json().catch(() => ({}))
+            return corpo.erro || padrao
+        }
+
         function renderizar(solicitacoes){
             if(solicitacoes.length === 0){
                 tabelaSolicitacoes.innerHTML = ""
@@ -459,12 +482,13 @@
                 <tr>
                     <td>${solicitacao.idSolicitacao}</td>
                     <td>${solicitacao.idOferta}</td>
+                    <td>${solicitacao.horario.slice(0, 5)}</td>
                     <td><span class="selo selo-${solicitacao.situacao.toLowerCase()}">${solicitacao.situacao}</span></td>
                     <td class="coluna-acoes">
                         <button type="button" class="btn-editar"
                             data-id="${solicitacao.idSolicitacao}"
-                            data-oferta="${solicitacao.idOferta}"
-                            data-situacao="${solicitacao.situacao}"
+                            data-horario="${solicitacao.horario.slice(0, 5)}"
+                            data-ponto="${solicitacao.idPontoEncontro}"
                             ${solicitacao.situacao !== "PENDENTE" ? 'disabled title="Só é possível editar solicitações pendentes"' : ""}>Editar</button>
                         <button type="button" class="btn-excluir" data-id="${solicitacao.idSolicitacao}">Excluir</button>
                     </td>
@@ -476,21 +500,22 @@
             mensagemTabela.textContent = texto
         }
 
-        tabelaSolicitacoes.addEventListener("click", (evento) => {
+        tabelaSolicitacoes.addEventListener("click", async (evento) => {
             const botaoEditar = evento.target.closest(".btn-editar")
             const botaoExcluir = evento.target.closest(".btn-excluir")
 
             if(botaoEditar && !botaoEditar.disabled){
                 idSelecionado = botaoEditar.dataset.id
-                document.getElementById("editar-oferta").value = botaoEditar.dataset.oferta
-                document.getElementById("editar-situacao").value = botaoEditar.dataset.situacao
+                inputEditarHorario.value = botaoEditar.dataset.horario
                 mensagemEditar.textContent = ""
+                await buscarPontosEncontro()
+                selectPontoEnc.value = botaoEditar.dataset.ponto
                 dialogEditar.showModal()
             }
 
             if(botaoExcluir){
                 idSelecionado = botaoExcluir.dataset.id
-                document.getElementById("excluir-numero").textContent = idSelecionado
+                textoExcluirNumero.textContent = idSelecionado
                 mensagemExcluir.textContent = ""
                 dialogExcluir.showModal()
             }
@@ -499,8 +524,8 @@
         formEditar.addEventListener("submit", async (event) => {
             event.preventDefault()
             const dados = {
-                idOferta: Number(document.getElementById("editar-oferta").value),
-                situacao: document.getElementById("editar-situacao").value
+                horario: inputEditarHorario.value,
+                idPontoEncontro: Number(selectPontoEnc.value)
             }
             try{
                 const response = await fetch(`/api/solicitacoes/${idSelecionado}`, {
@@ -511,7 +536,7 @@
                     body: JSON.stringify(dados)
                 })
                 if(!response.ok){
-                    mensagemEditar.textContent = "Não foi possível salvar as alterações."
+                    mensagemEditar.textContent = await lerErro(response, "Não foi possível salvar as alterações.")
                     return
                 }
                 dialogEditar.close()
@@ -528,7 +553,7 @@
                     method: "DELETE"
                 })
                 if(!response.ok){
-                    mensagemExcluir.textContent = "Não foi possível excluir a solicitação."
+                    mensagemExcluir.textContent = await lerErro(response, "Não foi possível excluir a solicitação.")
                     return
                 }
                 dialogExcluir.close()

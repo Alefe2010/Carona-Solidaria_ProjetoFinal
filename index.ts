@@ -105,9 +105,9 @@ try {
 // Usuários: exclusão
 try {
     await usuarioService.cadastrarUsuario("999.999.999-99", "Temporário", "82900000000", "1999-09-09", "temp@email.com", "12345678")
-    await usuarioService.excluirUsuario("999.999.999-99", "999.999.999-99")
+    await usuarioService.excluirUsuario("999.999.999-99")
     console.log(await usuarioService.buscarPorCPF("999.999.999-99")) // retornará null
-    await usuarioService.excluirUsuario("999.999.999-99", "999.999.999-99").catch(mostrarErro) // usuário já excluído (404)
+    await usuarioService.excluirUsuario("999.999.999-99").catch(mostrarErro) // usuário já excluído (404)
 } catch (error) {
     throw new Error(`Ocorreu um erro: ${error}`)
 }
@@ -223,8 +223,7 @@ try {
     throw new Error(`Ocorreu um erro: ${error}`)
 }
 
-// Solicitações: cadastro (a assinatura atual não recebe o id da oferta)
-// agora a assinatura é (horario, idPontoEncontro, idOferta, cpf), e o ponto de encontro precisa existir no banco
+// Solicitações: cadastro
 const idPontoEncontro = 1
 try {
     await solicitacaoService.cadastrarSolicitacao("08:30", idPontoEncontro, idOfertaA, cpfPassageiroA) // oferta A, passageiro A
@@ -234,12 +233,12 @@ try {
     await solicitacaoService.cadastrarSolicitacao("18:00", idPontoEncontro, idOfertaB, cpfPassageiroC) // oferta B, passageiro C
     await solicitacaoService.cadastrarSolicitacao("18:00", idPontoEncontro, idOfertaB, cpfPassageiroB) // oferta B, passageiro B
     await solicitacaoService.cadastrarSolicitacao("18:00", idPontoEncontro, idOfertaB, cpfPassageiroD) // oferta B, passageiro D
-    await solicitacaoService.cadastrarSolicitacao("18:00", idPontoEncontro, idOfertaB, cpfPassageiroA) // oferta B, passageiro A (esse daqui só pode ter 3 vagas) 
+    await solicitacaoService.cadastrarSolicitacao("18:00", idPontoEncontro, idOfertaB, cpfPassageiroA) // oferta B, passageiro A 
 } catch (error) {
     throw new Error(`Ocorreu um erro: ${error}`)
 }
 
-// Solicitações: cadastros inválidos (depois dos válidos, para não mudar os ids 1 a 8)
+// Solicitações: cadastros inválidos
 try {
     await solicitacaoService.cadastrarSolicitacao("08:30", idPontoEncontro, idOfertaA, cpfMotoristaA).catch(mostrarErro) // motorista solicitando a própria oferta (403)
     await solicitacaoService.cadastrarSolicitacao("07:30", idPontoEncontro, idOfertaA, cpfPassageiroA).catch(mostrarErro) // horário anterior ao da oferta (400)

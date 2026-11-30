@@ -49,12 +49,14 @@ export class UsuarioService {
         }
         await this.usuarioRepo.atualizarDados(CPF, dadosValidos)
     }
-    public async excluirUsuario(CPF: string, cpfLogado: string): Promise<void> {
-        if(!CPF || !cpfLogado){throw Object.assign(new Error("Campo inválido! Adicione um cpf"), { status: 400 })}
-        if(CPF !== cpfLogado){throw Object.assign(new Error("Sem autorização para excluir o usuário"), { status: 403 })}
-
+    public async excluirUsuario(CPF: string): Promise<void> {
+        if(!CPF){throw Object.assign(new Error("Campo inválido! Adicione um cpf"), { status: 400 })}
+        
         const existUsuario = await this.usuarioRepo.buscarPorCPF(CPF)
+        
         if(!existUsuario){throw Object.assign(new Error("Usuário não encontrado"), { status: 404 })}
+
+        if(CPF !== existUsuario.CPF){throw Object.assign(new Error("Sem autorização para excluir o usuário"), { status: 403 })}
 
         await this.usuarioRepo.excluiUsuario(CPF)
     }

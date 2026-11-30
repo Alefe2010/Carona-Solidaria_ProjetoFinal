@@ -1,7 +1,6 @@
 import type { OfertaCarona } from "../entities/OfertaCarona.ts"
 import { OfertaCaronaRepository } from "../repositories/OfertaRepository.ts"
 import { UsuarioRepository } from "../repositories/UsuarioRepository.ts";
-import type { Motorista } from "../entities/Motorista.ts"
 
 interface FiltroOferta {
     origem?: string;
@@ -52,7 +51,7 @@ export class OfertaService{
 
         const existOferta = await this.ofertaRepo.buscarPorId(idOferta)
         if(!existOferta){throw Object.assign(new Error("Oferta não encontrada"), { status: 404 })}
-        if(existOferta.idMotorista !== cpf){throw Object.assign(new Error("Sem permissão para atualização dos dados"), { status: 403 })}
+        if(existOferta.CPF !== cpf){throw Object.assign(new Error("Sem permissão para atualização dos dados"), { status: 403 })}
 
         const atributos = ["numeroVagas", "origem", "destino", "dataHora"]
         const dadosValidos: Record<string, any> = {}
@@ -73,7 +72,7 @@ export class OfertaService{
 
         const existOferta = await this.ofertaRepo.buscarPorId(idOferta)
         if(!existOferta){throw Object.assign(new Error("Oferta não encontrada"), { status: 404 })}
-        if(existOferta.idMotorista !== cpf){throw Object.assign(new Error("Sem autorização para excluir a oferta"), { status: 403 })}
+        if(existOferta.CPF !== cpf){throw Object.assign(new Error("Sem autorização para excluir a oferta"), { status: 403 })}
 
         await this.ofertaRepo.excluirOferta(idOferta)
     }
@@ -91,8 +90,9 @@ export class OfertaService{
 
     }
 // completo
-    public async buscarOfertasDeUsuario(idUsuario:number): Promise<OfertaCarona[] | null>{
-        if(!idUsuario){throw Object.assign(new Error("ID do usuário é obrigatório."), { status: 400 })}
-        return await this.ofertaRepo.buscarOfertasDeUsuario(idUsuario)
+    public async buscarOfertasDeUsuario(cpf:string): Promise<OfertaCarona[] | null>{
+        if(!cpf){throw Object.assign(new Error("ID do usuário é obrigatório."), { status: 400 })}
+        
+        return await this.ofertaRepo.buscarOfertasDeUsuario(cpf)
     } 
 }

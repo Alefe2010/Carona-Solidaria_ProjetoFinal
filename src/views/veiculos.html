@@ -363,8 +363,8 @@
                 <button type="button" class="btn-novo" id="btn-novo-veiculo">Novo veículo</button>
             </div>
 
-            <form action="" method="get" class="barra-busca">
-                <input type="text" name="busca" class="campo-busca" placeholder="Pesquisar por placa, modelo ou cor..." aria-label="Pesquisar veículos">
+            <form action="" method="get" class="barra-busca" id="form-busca">
+                <input type="text" name="busca" id="campo-busca" class="campo-busca" placeholder="Pesquisar por placa, modelo ou cor..." aria-label="Pesquisar veículos">
                 <button type="submit" class="btn-pesquisar">Pesquisar</button>
             </form>
 
@@ -406,7 +406,7 @@
             </div>
             <div class="campo-dialog">
                 <label for="criar-assentos" class="rotulo-dialog">Quantidade de assentos:</label>
-                <input type="number" name="qtd_acentos" id="criar-assentos" class="entrada-dialog" min="1" required>
+                <input type="number" name="qntdAcentos" id="criar-assentos" class="entrada-dialog" min="1" required>
             </div>
 
             <p id="mensagem-criar" class="mensagem-dialog"></p>
@@ -439,7 +439,7 @@
             </div>
             <div class="campo-dialog">
                 <label for="editar-assentos" class="rotulo-dialog">Quantidade de assentos:</label>
-                <input type="number" name="qtd_acentos" id="editar-assentos" class="entrada-dialog" min="1" required>
+                <input type="number" name="qntdAcentos" id="editar-assentos" class="entrada-dialog" min="1" required>
             </div>
 
             <p id="mensagem-editar" class="mensagem-dialog"></p>
@@ -453,6 +453,25 @@
     <script>
         const tbodyVeic = document.getElementById("veiculos")
         const divTabelaVeic = document.getElementById("tabela-rolagem")
+        const btnNovoVeiculo = document.getElementById("btn-novo-veiculo")
+        const formBusca = document.getElementById("form-busca")
+        const campoBusca = document.getElementById("campo-busca")
+
+        const dialogCriar = document.getElementById("dialog-criar")
+        const formCriar = document.getElementById("form-criar")
+        const mensagemCriar = document.getElementById("mensagem-criar")
+
+        const dialogEditar = document.getElementById("dialog-editar")
+        const formEditar = document.getElementById("form-editar")
+        const mensagemEditar = document.getElementById("mensagem-editar")
+        const inputPlacaOriginal = document.getElementById("editar-placa-original")
+        const inputEditarPlaca = document.getElementById("editar-placa")
+        const inputEditarModelo = document.getElementById("editar-modelo")
+        const inputEditarCor = document.getElementById("editar-cor")
+        const inputEditarAssentos = document.getElementById("editar-assentos")
+
+        let listaVeiculos = []
+
         async function buscarMeusVeiculos() {
             try {
                 const response = await fetch("/api/veiculos/meus-veiculos")
@@ -462,11 +481,8 @@
                     return
                 }
                 const data = await response.json()
-                if(!Array.isArray(data || !data)){
-                    const veiculos = data.veiculos
-                }
-                const veiculos = data
-                renderizarVeic(veiculos)
+                listaVeiculos = Array.isArray(data) ? data : data.veiculos
+                renderizarVeic(listaVeiculos)
             } catch (err) {
                 console.error("Erro de conexão:", err)
                 adicionarParagrafo(divTabelaVeic, "Erro de conexão")
@@ -481,9 +497,14 @@
             objDom.appendChild(paragrafo)
         }
 
+        async function lerErro(response, padrao){
+            const corpo = await response.json().catch(() => ({}))
+            return corpo.erro || padrao
+        }
+
         function renderizarVeic(veiculos){
             if(veiculos.length === 0){
-                tbodyVeic.innerHTML = "<p>'Sem veículo. Cadastre algum veículo<p>"
+                tbodyVeic.innerHTML = `<tr><td colspan="5">Sem veículo. Cadastre algum veículo.</td></tr>`
                 return
             }
             tbodyVeic.innerHTML = veiculos.map(veiculo => `
@@ -491,46 +512,69 @@
                     <td>${veiculo.placa}</td>
                     <td>${veiculo.modelo}</td>
                     <td>${veiculo.cor}</td>
-                    <td>${veiculo.qtd_acento}</td>
+                    <td>${veiculo.qtd_acentos}</td>
                     <td class="coluna-acoes">
-                        <button type="button" class="btn-editar" data-placa=${veiculo.placa}>Editar</button>
-                        <button type="button" class="btn-excluir" data-placa=${veiculo.placa}>Excluir</button>
+                        <button type="button" class="btn-editar" data-placa="${veiculo.placa}">Editar</button>
+                        <button type="button" class="btn-excluir" data-placa="${veiculo.placa}">Excluir</button>
                     </td>
                 </tr>
             `).join("")
         }
 
-        const dialogEditar = document.getElementById("dialog-editar")
+        btnNovoVeiculo.addEventListener("click", () => {
+            mensagemCriar.textContent = ""
+            dialogCriar.showModal()
+        })
 
-        tbodyVeic.addEventListener("click", async function(e){
-            const botao = e.target
+        formCriar.addEventListener("submit", async (evento) => {
+            if(evento.submitter.classList.contains("btn-cancelar")){return}
+            evento.preventDefault()
+            const dados = Object.fromEntries(new FormData(formCriar))
+            const response = await fetch("/api/veiculos/criar", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify(dados)
+            })
+            if(response.ok){
+                formCriar.reset()
+                dialogCriar.close()
+                buscarMeusVeiculos()
+            }else{
+                mensagemCriar.textContent = await lerErro(response, "Erro ao cadastrar o veículo")
+            }
+        })
 
-            if(botao.classList.contains("btn-editar")){
-                const celulas = botao.closest("tr").children
-                document.getElementById("editar-placa-original").value = botao.dataset.placa
-                document.getElementById("editar-placa").value = celulas[0].textContent
-                document.getElementById("editar-modelo").value = celulas[1].textContent
-                document.getElementById("editar-cor").value = celulas[2].textContent
-                document.getElementById("editar-assentos").value = celulas[3].textContent
-                document.getElementById("mensagem-editar").textContent = ""
+        tbodyVeic.addEventListener("click", async (evento) => {
+            const botaoEditar = evento.target.closest(".btn-editar")
+            const botaoExcluir = evento.target.closest(".btn-excluir")
+
+            if(botaoEditar){
+                const veiculo = listaVeiculos.find(item => item.placa === botaoEditar.dataset.placa)
+                inputPlacaOriginal.value = veiculo.placa
+                inputEditarPlaca.value = veiculo.placa
+                inputEditarModelo.value = veiculo.modelo
+                inputEditarCor.value = veiculo.cor
+                inputEditarAssentos.value = veiculo.qntdAcentos
+                mensagemEditar.textContent = ""
                 dialogEditar.showModal()
             }
 
-            if(botao.classList.contains("btn-excluir")){
+            if(botaoExcluir){
                 if(!confirm("Deseja excluir este veículo?")){return}
-                const response = await fetch("/api/veiculos/" + botao.dataset.placa, {method: "DELETE"})
+                const response = await fetch("/api/veiculos/" + botaoExcluir.dataset.placa, {method: "DELETE"})
                 if(response.ok){
-                    botao.closest("tr").remove()
+                    listaVeiculos = listaVeiculos.filter(item => item.placa !== botaoExcluir.dataset.placa)
+                    botaoExcluir.closest("tr").remove()
                 }else{
-                    alert("Erro ao excluir o veículo")
+                    alert(await lerErro(response, "Erro ao excluir o veículo"))
                 }
             }
         })
 
-        document.getElementById("form-editar").addEventListener("submit", async function(e){
-            if(e.submitter.classList.contains("btn-cancelar")){return}
-            e.preventDefault()
-            const dados = Object.fromEntries(new FormData(this))
+        formEditar.addEventListener("submit", async (evento) => {
+            if(evento.submitter.classList.contains("btn-cancelar")){return}
+            evento.preventDefault()
+            const dados = Object.fromEntries(new FormData(formEditar))
             const response = await fetch("/api/veiculos/" + dados.placaOriginal, {
                 method: "PUT",
                 headers: {"Content-Type": "application/json"},
@@ -540,8 +584,15 @@
                 dialogEditar.close()
                 buscarMeusVeiculos()
             }else{
-                document.getElementById("mensagem-editar").textContent = "Erro ao salvar o veículo"
+                mensagemEditar.textContent = await lerErro(response, "Erro ao salvar o veículo")
             }
+        })
+
+        formBusca.addEventListener("submit", (evento) => {
+            evento.preventDefault()
+            const termo = campoBusca.value.trim().toLowerCase()
+            const filtrados = listaVeiculos.filter(item => `${item.placa} ${item.modelo} ${item.cor}`.toLowerCase().includes(termo))
+            renderizarVeic(filtrados)
         })
 
         buscarMeusVeiculos()

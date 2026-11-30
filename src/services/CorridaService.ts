@@ -2,7 +2,6 @@ import type { Corrida } from "../entities/Corrida.ts";
 import type { Usuario } from "../entities/Usuario.ts";
 import type { SolicitacaoRepository } from "../repositories/SolicitacaoRepository.ts"
 import type { CorridaRepository } from "../repositories/CorridaRepository.ts"
-import { error } from "node:console";
 
 
 export class CorridaService {

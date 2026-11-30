@@ -1,26 +1,19 @@
-import { Motorista } from "./Motorista.ts" 
-
 export class OfertaCarona{
-    private _idOferta: number;
-    private _numeroVagas: number;
-    private _dataHora: string;
-    private _origem: string;
-    private _destino: string;
-    private _CPF: string;
+    public idOferta: number;
+    public numeroVagas: number;
+    public dataHorario: Date;
+    public origem: string;
+    public destino: string;
+    public placa: string
+    public CPF: string;
 
-    constructor(idOferta: number, numeroVagas: number, origem: string, destino: string, dataHora: string, cpf: string){
-        this._idOferta = idOferta;
-        this._numeroVagas = numeroVagas;
-        this._dataHora = dataHora
-        this._origem = origem;
-        this._destino = destino;
-        this._CPF = cpf
+    constructor(idOferta: number, numeroVagas: number, origem: string, destino: string, dataHorario: Date, placa: string, cpf: string){
+        this.idOferta = idOferta;
+        this.numeroVagas = numeroVagas;
+        this.dataHorario = dataHorario
+        this.origem = origem;
+        this.destino = destino;
+        this.placa = placa
+        this.CPF = cpf
     }
-    public get idOferta(){return this._idOferta}
-    public get numeroVagas(){return this._numeroVagas}
-    public get dataHora(){return this._dataHora}
-    public get origem(){return this._origem}
-    public get destino(){return this._destino}
-    public get idMotorista(){return this._CPF}
-
 }
