@@ -41,7 +41,6 @@ export class SolicitacaoRepository {
     public async buscarSolicitacoesPorOferta(idOferta: number): Promise<SolicitacaoCarona[]> {
         const query = `SELECT * FROM solicitacao WHERE idOferta = ?`;
         const [rows] = await db.execute<SolicitacaoRow[]>(query, [idOferta]);
-
         return rows.map(
             (row) => new SolicitacaoCarona(
                 row.qtdVaga,
