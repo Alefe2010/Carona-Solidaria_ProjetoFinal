@@ -3,7 +3,6 @@ import { OfertaCaronaRepository } from "../repositories/OfertaRepository.ts"
 import { UsuarioRepository} from "../repositories/UsuarioRepository.ts"
 import { UsuarioService } from "../services/UsuarioService.ts"
 import jwt from "jsonwebtoken"
-import cookieParser from 'cookie-parser';
 
 const ofertaRepository = new OfertaCaronaRepository()
 const usuarioRepository = new UsuarioRepository()

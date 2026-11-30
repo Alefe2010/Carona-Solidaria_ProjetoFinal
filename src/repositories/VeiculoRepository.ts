@@ -17,14 +17,12 @@ export class VeiculoRepository {
         const veiculos = rows as Veiculo[]
         return veiculos || null
     }
-
     async buscarPorId(placa: string): Promise<Veiculo | null> {
         const busca = 'SELECT * FROM veiculo WHERE placa = ?';
         const [rows] = await db.execute(busca, [placa]);
         const veiculos = rows as Veiculo[]
         return veiculos[0] ?? null;
     }
-
     async atualizarDados(placa: string, dados: Record<string, any>): Promise<void> {
         
         const chaves = Object.keys(dados)
@@ -36,15 +34,11 @@ export class VeiculoRepository {
         busca += "SET " + chaves.map(chave => `${chave} = ?`).join(",") + " WHERE placa = ?"
         
         await db.execute(busca, valores);
-
-
     }
-
-    public async excluirVeiculo(placa: string): Promise<void> {
+    async excluirVeiculo(placa: string): Promise<void> {
         const busca = 'DELETE FROM veiculo WHERE placa = ?';
         await db.execute(busca, [placa]);
     }
-
     async buscarVeiculosUsuario(CPF: string): Promise<Veiculo[] | null>{
 
         let queryBuscaVeiculoUser = "SELECT * FROM veiculo WHERE CPF = ?"

@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../../public/styles/minhas_solicitacoes.css">
+    <link rel="stylesheet" href="/styles/minhas_solicitacoes.css">
 </head>
 <body>
     <div class="lateral">
@@ -16,21 +16,18 @@
         <div class="logo">VaiJunto!</div>
 
         <nav class="menu">
-            <h2>menu</h2>
-            <a href="ofertas_corrida.html">ofertas</a>
-            <a href="criacao_oferta.html">publicar oferta</a>
-            <a href="veiculos.html">veículos</a>
-            <a href="pontos_encontro.html">pontos de encontro</a>
-            <a href="solicitacoes_recebidas.html">solicitações recebidas</a>
-            <a href="minhas_solicitacoes.html" class="ativo" aria-current="page">minhas solicitações</a>
-            <a href="historico.html">minhas corridas</a>
-            <a href="minhas_ofertas.html">minhas ofertas</a>
-            <a href="avaliacoes.html">avaliações</a>
-            <a href="detalhe_usuario.html">meu perfil</a>
+            <a href="/offer">Ofertas</a>
+            <a href="/offer/create">Publicar Oferta</a>
+            <a href="/vehicles">Veículos</a>
+            <a href="/point">Pontos de Encontro</a>
+            <a href="/requests/my-requests" class="ativo" aria-current="page">Minhas Solicitações</a>
+            <a href="/offer/my-offers">Minhas Corridas</a>
+            <a href="avaliacoes.html">Avaliações</a>
+            <a href="detalhe_usuario.html">Meu Perfil</a>
         </nav>
 
         <div class="sair">
-            <a href="login.html">sair da conta</a>
+            <a href="/auth/logout">sair da conta</a>
         </div>
 
     </div>
@@ -39,7 +36,7 @@
         <div class="box-cinza">
             <div class="cabecalho-solicitacoes">
                 <h1>Minhas solicitações</h1>
-                <a href="ofertas_corrida.html" class="btn-novo">Buscar ofertas</a>
+                <a href="/offer" class="btn-novo">Buscar ofertas</a>
             </div>
 
             <div class="tabela-rolagem" id="tabela-rolagem">
@@ -114,7 +111,7 @@
 
         async function buscarMinhasSolicitacoes(){
             try{
-                const response = await fetch("/api/solicitacoes/minhas-solicitacoes")
+                const response = await fetch("/api/requests/my-requests")
                 if(!response.ok){
                     tabelaSolicitacoes.innerHTML = ""
                     mostrarMensagem("Não foi possível carregar as solicitações.")
@@ -145,7 +142,7 @@
                         <button type="button" class="btn-editar"
                             data-id="${solicitacao.idSolicitacao}"
                             data-oferta="${solicitacao.idOferta}"
-                            data-situacao="${solicitacao.situacao}"
+                            data-situacao="${solicitacao.status}"
                             ${solicitacao.situacao !== "PENDENTE" ? 'disabled title="Só é possível editar solicitações pendentes"' : ""}>Editar</button>
                         <button type="button" class="btn-excluir" data-id="${solicitacao.idSolicitacao}">Excluir</button>
                     </td>
@@ -184,7 +181,7 @@
                 situacao: document.getElementById("editar-situacao").value
             }
             try{
-                const response = await fetch(`/api/solicitacoes/${idSelecionado}`, {
+                const response = await fetch(`/api/requests/${idSelecionado}`, {
                     method: "PUT",
                     headers: {
                         "Content-Type": "application/json"
@@ -205,7 +202,7 @@
         formExcluir.addEventListener("submit", async (event) => {
             event.preventDefault()
             try{
-                const response = await fetch(`/api/solicitacoes/${idSelecionado}`, {
+                const response = await fetch(`/api/requests/${idSelecionado}`, {
                     method: "DELETE"
                 })
                 if(!response.ok){

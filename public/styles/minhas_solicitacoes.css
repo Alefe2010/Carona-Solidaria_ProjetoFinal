@@ -43,16 +43,22 @@ h1 {
 .cabecalho-solicitacoes h1 {
     margin-bottom: 0;
 }
+
 .btn-novo {
     padding: 10px 20px;
     background-color: #e17100;
-    color: #162556;
+    color: #fff;
     border-radius: 10px;
     font-size: 14px;
     font-weight: 700;
     text-decoration: none;
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
+.btn-novo {
+    background-color: #e17100;
+    color: #fff;
+}
+
 .btn-novo:hover {
     transform: translateY(-2px);
     box-shadow: 0 6px 12px rgba(225, 113, 0, 0.3);

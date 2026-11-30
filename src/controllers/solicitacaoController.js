@@ -1,4 +1,12 @@
-import SolicitacaoService from "../services/SolicitacaoService.ts"
+import { SolicitacaoService } from "../services/SolicitacaoService.ts"
+import { SolicitacaoRepository }  from "../repositories/SolicitacaoRepository.ts";
+import { UsuarioRepository } from "../repositories/UsuarioRepository.ts";
+import { OfertaCaronaRepository } from "../repositories/OfertaRepository.ts";
+
+const solicitacaoRepo = new SolicitacaoRepository();
+const usuarioRepo = new UsuarioRepository();
+const ofertaRepo = new OfertaCaronaRepository();
+const solicitacaoService = new SolicitacaoService(solicitacaoRepo, usuarioRepo, ofertaRepo);
 
 export async function cadastrarSolicitacao(req, res){
     const {idUsuario, idOferta, situacao, horario} = req.body
@@ -8,6 +16,45 @@ export async function cadastrarSolicitacao(req, res){
 export async function buscarPorId(req, res) {
     const solicitacao = await SolicitacaoService.buscarPorId(req.params.id)
     return res.status(200).json({solicitacao: solicitacao})    
+}
+// Apresenta todas as solicitações recebidas em uma oferta
+export async function buscarRecebidasPorOferta(req, res) {
+    try {
+        const idOferta = Number(req.params.idOferta);
+        const cpfMotorista = req.query.cpf;
+
+        const solicitacoes = await this.solicitacaoService.buscarSolicitacoesRecebidas(
+            idOferta,
+            cpfMotorista
+        );
+
+        return res.status(200).json(solicitacoes);
+    } catch (error) {
+        return res.status(400).json({ erro: error.message });
+    }
+}
+export async function buscarMinhasSolicitacoes(req, res) {
+    try {
+        const { cpf } = req.query;
+
+        const solicitacoes = await solicitacaoService.buscarSolicitacoesPorUsuario(cpf);
+
+        return res.status(200).json(solicitacoes);
+    } catch (error) {
+        return res.status(400).json({ erro: error.message });
+    }
+}
+
+export async function filtrarSolAceitas(req, res) {
+    try {
+        const idOferta = Number(req.params.idOferta);
+
+        const aceitas = await solicitacaoService.filtrarSolicitacoesAceitas(idOferta);
+
+        return res.status(200).json({solicitacoes: aceitas});
+    } catch (error) {
+        return res.status(400).json({ erro: error.message });
+    }
 }
 
 export async function atualizarDados(req, res) {
@@ -35,8 +82,3 @@ export async function situacaoNegada(){
     res.status(200).json({message: "Solicitação negada!"})
 }
 
-export async function filtrarSolAceitas(req, res) {
-    const idSolicitacao = req.params.id
-    const solicitacoes = await SolicitacaoService.filtrarSolAceitas(idSolicitacao)
-    res.status(200).json({solicitacoes: solicitacoes})
-}

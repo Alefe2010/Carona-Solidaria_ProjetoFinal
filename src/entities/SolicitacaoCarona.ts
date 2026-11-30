@@ -1,32 +1,34 @@
-import {OfertaCarona} from "./OfertaCarona.ts"
-import { PontoEncontro } from "./PontoEncontro.ts";
+import { SolicitacaoRepository } from "../repositories/SolicitacaoRepository.ts";
+import { SolicitacaoService } from "../services/SolicitacaoService.ts";
 
 export class SolicitacaoCarona{
-    private readonly _idSolicitacao: number;
-    private _situacao: string;
+    // O idSolicitacao é gerado automaticamente pelo banco (AUTO_INCREMENT).
+    // Fica como opcional para permitir instanciar antes de salvar e acessá-lo após a busca no banco.
+    private readonly _idSolicitacao?: number | undefined;
+    private _status: string;
     private _horario: string;
     private readonly _idOferta: number;
-    private _idPontoEncontro: number
-    private readonly _idUsuario: number
+    private _qtdVaga: number
+    private readonly _CPF: string
     
-    constructor(idSolicitacao: number, situacao:string = "PENDENTE", horario: string, idOferta: number, idPontoEncontro: number, idPassageiro: number){
-        this._idSolicitacao = idSolicitacao
-        this._situacao = situacao
+    constructor(qtdVaga: number, horario: string, idOferta: number, cpf: string, status: string = "PENDENTE", idSolicitacao?: number | undefined){
+        this._status = status
         this._horario = horario
         this._idOferta = idOferta
-        this._idPontoEncontro = idPontoEncontro
-        this._idUsuario = idPassageiro
+        this._CPF = cpf
+        this._qtdVaga = qtdVaga
+        this._idSolicitacao = idSolicitacao 
     }
     
-    public get idUsuario(){return this._idUsuario}
+    public get cpfUsuario(){return this._CPF}
     public get idSolicitacao(){return this._idSolicitacao}
-    public get situacao(){return this._situacao}
+    public get status(){return this._status}
     public get horario(){return this._horario}
     public get ofertaCarona(){return this._idOferta}
-    public get idPontoEncontro(){return this._idPontoEncontro}
+    public get qtdVaga(){return this._qtdVaga}
     
-    public situacaoAceita(){this._situacao = "ACEITA"}
-    public situacaoNegada(){this._situacao = "NEGADA"}
+    public situacaoAceita(){this._status = "ACEITA"}
+    public situacaoNegada(){this._status = "NEGADA"}
 
 }
 

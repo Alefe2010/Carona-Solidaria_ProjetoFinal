@@ -1,0 +1,286 @@
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    padding-left: 240px;
+    font-family: Arial, sans-serif;
+    background-color: #f4f6f9;
+    color: #1f2937;
+}
+
+.menu-lateral {
+    width: 240px;
+    height: 100vh;
+    background-color: #162556;
+    padding: 30px 20px;
+    position: fixed;
+    left: 0;
+    top: 0;
+}
+
+.logo {
+    color: white;
+    font-size: 25px;
+    margin-bottom: 45px;
+    font-family: "Anton", sans-serif;
+    text-align: center;
+}
+
+.logo span {
+    color: #ff8c00;
+}
+
+.navegacao h2 {
+    color: white;
+    font-size: 17px;
+    margin-bottom: 15px;
+}
+
+.navegacao a {
+    display: block;
+    color: #cccccc;
+    text-decoration: none;
+    padding: 15px 12px;
+    margin-bottom: 8px;
+    border-radius: 7px;
+    font-size: 14px;
+}
+
+.navegacao a:hover {
+    background-color: #223574;
+    color: white;
+}
+
+.navegacao a.ativo {
+    background-color: #223574;
+    color: white;
+    box-shadow: inset 3px 0 0 #e17100;
+}
+
+.sair {
+    position: absolute;
+    bottom: 25px;
+    left: 20px;
+    right: 20px;
+}
+
+.sair a {
+    display: block;
+    padding: 14px;
+    text-align: center;
+    background-color: #223574;
+    color: white;
+    text-decoration: none;
+    border-radius: 7px;
+    font-size: 14px;
+}
+
+main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 35px 24px;
+}
+
+.topo {
+    margin-bottom: 30px;
+}
+
+.topo h1 {
+    font-size: 25px;
+    color: #162556;
+    margin-bottom: 8px;
+}
+
+.topo p {
+    color: #777;
+    font-size: 14px;
+}
+
+.cartao {
+    background-color: white;
+    border: 1px solid #e5e7eb;
+    border-radius: 15px;
+    padding: 25px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.04);
+}
+
+.topo-cartao {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.topo-cartao h2 {
+    font-size: 19px;
+    color: #162556;
+}
+
+.botao-novo {
+    background-color: #e17100;
+    color: white;
+    padding: 11px 18px;
+    border: none;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.busca {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 22px;
+}
+
+.campo-busca {
+    flex: 1;
+    min-width: 0;
+    padding: 12px;
+    border-radius: 9px;
+    border: 1.5px solid #d1d5db;
+    font-size: 14px;
+}
+
+.botao-pesquisar {
+    padding: 12px 22px;
+    background-color: #162556;
+    color: white;
+    border: none;
+    border-radius: 9px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.rolagem-tabela {
+    overflow-x: auto;
+}
+
+.tabela {
+    width: 100%;
+    min-width: 700px;
+    border-collapse: collapse;
+}
+
+.tabela th {
+    text-align: left;
+    padding: 14px 12px;
+    background-color: #f9fafb;
+    border-bottom: 2px solid #e5e7eb;
+    font-size: 13px;
+    color: #6b7280;
+}
+
+.tabela td {
+    padding: 15px 12px;
+    border-bottom: 1px solid #e5e7eb;
+    font-size: 14px;
+}
+
+.acoes {
+    white-space: nowrap;
+}
+
+.botao-editar,
+.botao-excluir {
+    padding: 8px 13px;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.botao-editar {
+    background-color: #162556;
+    color: white;
+    border: 1px solid #162556;
+}
+
+.botao-excluir {
+    background-color: white;
+    color: #b85c00;
+    border: 1px solid #e17100;
+    margin-left: 5px;
+}
+
+.janela {
+    width: calc(100% - 32px);
+    max-width: 480px;
+    padding: 0;
+    border: none;
+    border-radius: 18px;
+    margin: auto;
+    box-shadow: 0 10px 40px rgba(22,37,86,0.25);
+}
+
+.janela::backdrop {
+    background-color: rgba(22,37,86,0.55);
+}
+
+.formulario-janela {
+    padding: 28px;
+}
+
+.titulo-janela {
+    font-size: 23px;
+    color: #162556;
+    margin-bottom: 8px;
+}
+
+.texto-janela {
+    color: #777;
+    font-size: 14px;
+    margin-bottom: 22px;
+}
+
+.campo {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 17px;
+}
+
+.campo label {
+    font-size: 14px;
+    font-weight: bold;
+    color: #162556;
+    margin-bottom: 7px;
+}
+
+.entrada {
+    padding: 12px;
+    border-radius: 9px;
+    border: 1.5px solid #d1d5db;
+    font-size: 14px;
+}
+
+.botoes-janela {
+    display: flex;
+    gap: 12px;
+    margin-top: 22px;
+}
+
+.botao-salvar,
+.botao-cancelar {
+    flex: 1;
+    padding: 12px;
+    border: none;
+    border-radius: 9px;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.botao-salvar {
+    background-color: #162556;
+    color: white;
+}
+
+.botao-cancelar {
+    background-color: #e5e7eb;
+    color: #162556;
+}

@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pontos de encontro</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="/styles/ponto_encontro.css">
+</head>
+<body>
+    <aside class="menu-lateral">
+        <div class="logo">Vai<span>Junto!</span></div>
+
+        <nav class="navegacao">
+            <h2>Menu</h2>
+            <a href="/offer">Ofertas</a>
+            <a href="/offer/create">Publicar Oferta</a>
+            <a href="/vehicles">Veículos</a>
+            <a href="/point" class="ativo" aria-current="page">Pontos de Encontro</a>
+            <a href="/requests/received-requests">Solicitações Recebidas</a>
+            <a href="/offer/my-offers">Minhas Ofertas</a>
+            <a href="historico.html">Minhas Corridas</a>
+            <a href="avaliacoes.html">Avaliações</a>
+            <a href="detalhe_usuario.html">Meu Perfil</a>
+        </nav>
+
+        <div class="sair">
+            <a href="/auth/logout">sair da conta</a>
+        </div>
+    </aside>
+
+    <main>
+        <div class="topo">
+            <h1>Pontos de encontro</h1>
+            <p>Consulte os pontos de encontro disponíveis.</p>
+        </div>
+
+        <div class="cartao">
+            <div class="topo-cartao">
+                <h2>Todos os pontos de encontro</h2>
+                <button type="button" class="botao-novo">
+                    <i class="bi bi-plus-circle"></i>
+                    Novo ponto
+                </button>
+            </div>
+
+            <form class="busca">
+                <input type="text" class="campo-busca" placeholder="Pesquisar por bairro, rua ou referência...">
+                <button type="submit" class="botao-pesquisar">Pesquisar</button>
+            </form>
+
+            <div class="rolagem-tabela">
+                <table class="tabela">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Bairro</th>
+                            <th>Rua</th>
+                            <th>Ponto de referência</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <dialog class="janela">
+        <form class="formulario-janela">
+            <h2 class="titulo-janela">Cadastrar ponto</h2>
+            <p class="texto-janela">Preencha as informações do ponto de encontro.</p>
+
+            <input type="hidden">
+
+            <div class="campo">
+                <label for="bairro">Bairro:</label>
+                <input type="text" id="bairro" class="entrada" maxlength="40" required>
+            </div>
+
+            <div class="campo">
+                <label for="rua">Rua:</label>
+                <input type="text" id="rua" class="entrada" maxlength="40" required>
+            </div>
+
+            <div class="campo">
+                <label for="referencia">Ponto de referência:</label>
+                <input type="text" id="referencia" class="entrada" maxlength="40" required>
+            </div>
+
+            <p></p>
+
+            <div class="botoes-janela">
+                <button type="submit" class="botao-salvar">Salvar</button>
+                <button type="button" class="botao-cancelar">Cancelar</button>
+            </div>
+        </form>
+    </dialog>
+</body>
+</html>

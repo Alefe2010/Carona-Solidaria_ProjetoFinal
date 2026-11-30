@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minhas solicitações</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/styles/solicitacoes_recebidas.css">
+</head>
+<body>
+    <div class="lateral">
+
+        <div class="logo">VaiJunto!</div>
+
+        <nav class="menu">
+            <a href="/offer">Ofertas</a>
+            <a href="/offer/create">Publicar Oferta</a>
+            <a href="/vehicles">Veículos</a>
+            <a href="/point">Pontos de Encontro</a>
+            <a href="/requests/received-requests" class="ativo" aria-current="page">Solicitações Recebidas</a>
+            <a href="historico.html">Minhas Corridas</a>
+            <a href="/offer/my-offers">Minhas Ofertas</a>
+            <a href="avaliacoes.html">Avaliações</a>
+            <a href="detalhe_usuario.html">Meu Perfil</a>
+        </nav>
+
+        <div class="sair">
+            <a href="/auth/logout">Sair da conta</a>
+        </div>
+
+    </div>
+
+    <main>
+        <div class="box-cinza">
+            <div class="cabecalho-solicitacoes">
+                <h1>Solicitações Recebidas</h1>
+                <div class="acoes-cabecalho">
+                    <a href="/offer" class="btn-novo">Minhas Ofertas</a>
+                    <button type="button" id="btn-filtrar-aceitas" class="btn-filtro">Ver Apenas Aceitas</button>
+                </div>
+            </div>
+            <div class="tabela-rolagem" id="tabela-rolagem">
+                <table class="tabela-solicitacoes">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Oferta</th>
+                            <th>Passageiro (CPF)</th>
+                            <th>Vagas</th>
+                            <th>Situação</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="solicitacoes">
+                    </tbody>
+                </table>
+                <p class="mensagem-tabela" id="mensagem-tabela"></p>
+            </div>
+        </div>
+    </main>
+    <script>
+        const tabelaSolicitacoes = document.getElementById("solicitacoes");
+        const mensagemTabela = document.getElementById("mensagem-tabela");
+        const btnFiltrarAceitas = document.getElementById("btn-filtrar-aceitas");
+
+        const paramsUrl = new URLSearchParams(window.location.search);
+        const idOfertaAtual = paramsUrl.get("idOferta");
+        let mostrandoApenasAceitas = false;
+
+        async function carregarSolicitacoesRecebidas() {
+            if (!idOfertaAtual) {
+                tabelaSolicitacoes.innerHTML = "";
+                mostrarMensagem("Nenhuma oferta selecionada. Acesse esta tela a partir de uma de suas ofertas.");
+                return;
+            }
+
+            const endpoint = mostrandoApenasAceitas
+                ? `/api/requests/filter?idOferta=${idOfertaAtual}`
+                : `/api/requests/received-requests?idOferta=${idOfertaAtual}`;
+
+            try {
+                const response = await fetch(endpoint);
+                const data = await response.json();
+
+                if (!response.ok) {
+                    tabelaSolicitacoes.innerHTML = "";
+                    mostrarMensagem(data.erro || "Não foi possível carregar as solicitações recebidas.");
+                    return;
+                }
+
+                const solicitacoes = Array.isArray(data) ? data : (data.solicitacoes ?? []);
+                renderizar(solicitacoes);
+            } catch (err) {
+                tabelaSolicitacoes.innerHTML = "";
+                mostrarMensagem("Erro interno no servidor. Recarregue a página.");
+            }
+        }
+
+        function renderizar(solicitacoes) {
+            if (solicitacoes.length === 0) {
+                tabelaSolicitacoes.innerHTML = "";
+                mostrarMensagem(
+                    mostrandoApenasAceitas
+                        ? "Nenhuma solicitação aceita para esta oferta."
+                        : "Nenhuma solicitação recebida para esta oferta."
+                );
+                return;
+            }
+
+            mostrarMensagem("");
+            tabelaSolicitacoes.innerHTML = solicitacoes.map((sol) => {
+                const id = sol.idSolicitacao ?? sol._idSolicitacao;
+                const idOferta = sol.idOferta ?? sol._idOferta;
+                const cpf = sol.cpf ?? sol._CPF ?? "-";
+                const qtdVaga = sol.qtdVaga ?? sol._qtdVaga ?? 1;
+                const status = (sol.status ?? sol._status ?? "PENDENTE").toUpperCase();
+                const isPendente = status === "PENDENTE";
+
+                return `
+                    <tr>
+                        <td>${id}</td>
+                        <td>${idOferta}</td>
+                        <td>${cpf}</td>
+                        <td>${qtdVaga}</td>
+                        <td><span class="selo selo-${status.toLowerCase()}">${status}</span></td>
+                        <td class="coluna-acoes">
+                            <button type="button" class="btn-aceitar"
+                                data-id="${id}"
+                                data-oferta="${idOferta}"
+                                ${!isPendente ? 'disabled title="Solicitação já respondida"' : ""}>Aceitar</button>
+                            <button type="button" class="btn-negar"
+                                data-id="${id}"
+                                ${!isPendente ? 'disabled title="Solicitação já respondida"' : ""}>Negar</button>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        function mostrarMensagem(texto) {
+            mensagemTabela.textContent = texto;
+        }
+
+        // Alterna entre "Todas" e "Apenas Aceitas"
+        btnFiltrarAceitas.addEventListener("click", () => {
+            mostrandoApenasAceitas = !mostrandoApenasAceitas;
+            btnFiltrarAceitas.textContent = mostrandoApenasAceitas ? "Mostrar Todas" : "Ver Apenas Aceitas";
+            carregarSolicitacoesRecebidas();
+        });
+
+        // Delegação de eventos para Aceitar e Negar
+        tabelaSolicitacoes.addEventListener("click", async (evento) => {
+            const btnAceitar = evento.target.closest(".btn-aceitar");
+            const btnNegar = evento.target.closest(".btn-negar");
+
+            if (btnAceitar && !btnAceitar.disabled) {
+                const id = btnAceitar.dataset.id;
+                const idOferta = Number(btnAceitar.dataset.oferta);
+                await responderSolicitacao(id, "accept", { idOferta });
+            }
+
+            if (btnNegar && !btnNegar.disabled) {
+                const id = btnNegar.dataset.id;
+                await responderSolicitacao(id, "deny");
+            }
+        });
+
+        async function responderSolicitacao(idSolicitacao, acao, body = {}) {
+            try {
+                const response = await fetch(`/api/requests/${idSolicitacao}/${acao}`, {
+                    method: "PATCH",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(body)
+                });
+
+                const data = await response.json().catch(() => ({}));
+
+                if (!response.ok) {
+                    alert(data.erro || "Não foi possível atualizar a solicitação.");
+                    return;
+                }
+
+                carregarSolicitacoesRecebidas();
+            } catch (err) {
+                alert("Erro de conexão ao processar a solicitação.");
+            }
+        }
+
+        // Carrega ao abrir a página
+        carregarSolicitacoesRecebidas();
+    </script>
+</body>
+</html>

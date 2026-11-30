@@ -10,7 +10,7 @@ ofertaApiRouter.get("/my-offers", buscarOfertasDeUsuario)
 
 ofertaApiRouter.post("/create", criarOferta)
 
-ofertaApiRouter.put("/:id", atualizarDados)
+ofertaApiRouter.get("/:id", buscarPorId)
 
 ofertaApiRouter.patch("/:id", atualizarDados)
 

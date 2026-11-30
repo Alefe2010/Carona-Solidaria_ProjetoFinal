@@ -29,13 +29,13 @@ async function login(req, res){
         const token = jwt.sign(
             { cpf: usuario.CPF, email: usuario.email, nome: usuario.nome },
             process.env.jwt_secret,
-            { expiresIn: "10m" }
+            { expiresIn: "1d" }
         );
 
         res.cookie("token", token, {
             httpOnly: true,
             secure: process.env.NODE_ENV === "production",
-            maxAge: 15 * 60 * 1000 
+            maxAge: 24 * 60 * 1000 
         });
         console.log("Logado!");
             const redirectUrl = !usuario.cnh ? "/passenger" : "/driver";
