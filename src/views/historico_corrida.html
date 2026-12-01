@@ -8,6 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
 
     <style>
         :root {
@@ -42,7 +43,7 @@
         .lateral {
             width: 240px;
             height: 100vh;
-            background-color: var(--azul);
+            background-color: #223574;
             padding: 30px 20px;
             position: fixed;
             left: 0;
@@ -51,34 +52,53 @@
 
         .logo {
             color: white;
-            font-size: 25px;
+            font-size: 27px;
+            font-weight: bold;
             margin-bottom: 45px;
-            font-family: "Anton", sans-serif;
             text-align: center;
+            font-family: "Anton", sans-serif;
+        }
+
+        .logo span {
+            color: #ff8c00;
         }
 
         .menu h2 {
-            color: white;
-            font-size: 17px;
-            margin: 0 0 15px;
+            color: #cccccc;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 18px;
         }
 
         .menu a {
-            display: block;
+            display: flex;
+            align-items: center;
+            gap: 12px;
             color: #cccccc;
             text-decoration: none;
-            padding: 15px 12px;
+            padding: 14px 12px;
             margin-bottom: 8px;
             border-radius: 7px;
             font-size: 14px;
         }
 
-        .menu a:hover { background-color: var(--azul-hover); color: white; }
+        .menu a i {
+            font-size: 18px;
+        }
 
-        .menu a.ativo {
-            background-color: var(--azul-hover);
+        .menu a:hover {
+            background-color: #1a2b60;
             color: white;
-            box-shadow: inset 3px 0 0 var(--laranja);
+        }
+
+        .menu .verde {
+            background-color: #1a2b60;
+            color: white;
+        }
+
+        .menu .branco {
+            color: #cccccc;
         }
 
         .sair {
@@ -89,14 +109,20 @@
         }
 
         .sair a {
-            display: block;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
             padding: 14px;
-            text-align: center;
-            background-color: var(--azul-hover);
+            background-color: #1a2b60;
             color: white;
             text-decoration: none;
             border-radius: 7px;
             font-size: 14px;
+        }
+
+        .sair a:hover {
+            background-color: #172653;
         }
 
         .conteudo {
@@ -203,6 +229,8 @@
 
         .oferta:hover .reserva strong { color: var(--laranja); }
 
+        .mensagem-erro { color: #dc3545; }
+
         @media (max-width: 960px) {
             .oferta { grid-template-columns: 1fr; gap: 18px; }
             .reserva { text-align: left; }
@@ -222,24 +250,64 @@
 
     <div class="lateral">
 
-        <div class="logo">VaiJunto!</div>
+        <div class="logo">
+            Vai<span>Junto!</span>
+        </div>
 
-        <nav class="menu">
+        <div class="menu">
             <h2>menu</h2>
 
-            <a href="ofertas_corrida.html">ofertas</a>
-            <a href="criacao_oferta.html">publicar oferta</a>
-            <a href="veiculos.html">veículos</a>
-            <a href="pontos_encontro.html">pontos de encontro</a>
-            <a href="solicitacoes_recebidas.html">solicitações recebidas</a>
-            <a href="historico.html" class="ativo" aria-current="page">minhas corridas</a>
-            <a href="minhas_ofertas.html">minhas ofertas</a>
-            <a href="avaliacoes.html">avaliações</a>
-            <a href="detalhe_usuario.html">meu perfil</a>
-        </nav>
+            <a href="/offer" class="branco">
+                <i class="bi bi-search"></i>
+                <span>ofertas</span>
+            </a>
+
+            <a href="/offer/create" class="branco">
+                <i class="bi bi-plus-circle"></i>
+                <span>publicar oferta</span>
+            </a>
+
+            <a href="/vehicles" class="branco">
+                <i class="bi bi-car-front"></i>
+                <span>veículos</span>
+            </a>
+
+            <a href="pontos_encontro.html" class="branco">
+                <i class="bi bi-geo-alt"></i>
+                <span>pontos de encontro</span>
+            </a>
+
+            <a href="solicitacoes_recebidas.html" class="branco">
+                <i class="bi bi-inbox"></i>
+                <span>solicitações recebidas</span>
+            </a>
+
+            <a href="historico.html" class="verde" aria-current="page">
+                <i class="bi bi-clock-history"></i>
+                <span>minhas corridas</span>
+            </a>
+
+            <a href="/offer/my-offers" class="branco">
+                <i class="bi bi-signpost-split"></i>
+                <span>minhas ofertas</span>
+            </a>
+
+            <a href="avaliacoes.html" class="branco">
+                <i class="bi bi-star"></i>
+                <span>avaliações</span>
+            </a>
+
+            <a href="detalhe_usuario.html" class="branco">
+                <i class="bi bi-person-circle"></i>
+                <span>meu perfil</span>
+            </a>
+        </div>
 
         <div class="sair">
-            <a href="login.html">sair da conta</a>
+            <a href="/auth/logout">
+                <i class="bi bi-box-arrow-left"></i>
+                <span>sair da conta</span>
+            </a>
         </div>
 
     </div>
@@ -255,144 +323,75 @@
             <h2>Corridas recentes</h2>
         </div>
 
-        <div id="historico">
-
-            <a href="detalhes-corrida.html" class="oferta">
-                <div class="trajeto">
-                    <div class="parada">Marechal Deodoro
-                        <small>25/11 · 06:30 · Praça Central</small>
-                    </div>
-                    <div class="parada destino">Maceió
-                        <small>Ponta Verde</small>
-                    </div>
-                </div>
-                <div class="motorista">
-                    <img class="avatar" src="../../public/assets/person-circle.svg" alt="">
-                    <div>
-                        <strong>Marcos Silva</strong>
-                        <span>Honda Fit prata</span>
-                    </div>
-                </div>
-                <div class="reserva">
-                    <span class="vagas ultima">Agendada</span>
-                    <strong>Ver detalhes ›</strong>
-                </div>
-            </a>
-
-            <a href="detalhes-corrida.html" class="oferta">
-                <div class="trajeto">
-                    <div class="parada">Maceió
-                        <small>27/11 · 17:30 · Shopping Pátio</small>
-                    </div>
-                    <div class="parada destino">Marechal Deodoro
-                        <small>Praça Central</small>
-                    </div>
-                </div>
-                <div class="motorista">
-                    <img class="avatar" src="../../public/assets/person-circle.svg" alt="">
-                    <div>
-                        <strong>Carla Ribeiro</strong>
-                        <span>Toyota Etios cinza</span>
-                    </div>
-                </div>
-                <div class="reserva">
-                    <span class="vagas ultima">Agendada</span>
-                    <strong>Ver detalhes ›</strong>
-                </div>
-            </a>
-
-            <a href="detalhes-corrida.html" class="oferta">
-                <div class="trajeto">
-                    <div class="parada">Rio Largo
-                        <small>20/11 · 06:45 · Terminal</small>
-                    </div>
-                    <div class="parada destino">Maceió
-                        <small>Farol</small>
-                    </div>
-                </div>
-                <div class="motorista">
-                    <img class="avatar" src="../../public/assets/person-circle.svg" alt="">
-                    <div>
-                        <strong>João Pedro Lima</strong>
-                        <span>Chevrolet Onix preto</span>
-                    </div>
-                </div>
-                <div class="reserva">
-                    <span class="vagas">Concluída</span>
-                    <strong>Ver detalhes ›</strong>
-                </div>
-            </a>
-
-            <a href="detalhes-corrida.html" class="oferta">
-                <div class="trajeto">
-                    <div class="parada">Barra de São Miguel
-                        <small>18/11 · 07:00 · Posto Ipiranga</small>
-                    </div>
-                    <div class="parada destino">Maceió
-                        <small>Centro</small>
-                    </div>
-                </div>
-                <div class="motorista">
-                    <img class="avatar" src="../../public/assets/person-circle.svg" alt="">
-                    <div>
-                        <strong>Ana Lúcia Costa</strong>
-                        <span>Fiat Argo branco</span>
-                    </div>
-                </div>
-                <div class="reserva">
-                    <span class="vagas">Concluída</span>
-                    <strong>Ver detalhes ›</strong>
-                </div>
-            </a>
-
-            <a href="detalhes-corrida.html" class="oferta">
-                <div class="trajeto">
-                    <div class="parada">Maceió
-                        <small>14/11 · 18:00 · Jaraguá</small>
-                    </div>
-                    <div class="parada destino">Pilar
-                        <small>Praça da Matriz</small>
-                    </div>
-                </div>
-                <div class="motorista">
-                    <img class="avatar" src="../../public/assets/person-circle.svg" alt="">
-                    <div>
-                        <strong>Marcos Silva</strong>
-                        <span>Honda Fit prata</span>
-                    </div>
-                </div>
-                <div class="reserva">
-                    <span class="vagas">Concluída</span>
-                    <strong>Ver detalhes ›</strong>
-                </div>
-            </a>
-
-            <a href="detalhes-corrida.html" class="oferta">
-                <div class="trajeto">
-                    <div class="parada">Marechal Deodoro
-                        <small>10/11 · 06:30 · Praça Central</small>
-                    </div>
-                    <div class="parada destino">Maceió
-                        <small>Campus A. C. Simões</small>
-                    </div>
-                </div>
-                <div class="motorista">
-                    <img class="avatar" src="../../public/assets/person-circle.svg" alt="">
-                    <div>
-                        <strong>Carla Ribeiro</strong>
-                        <span>Toyota Etios cinza</span>
-                    </div>
-                </div>
-                <div class="reserva">
-                    <span class="vagas">Concluída</span>
-                    <strong>Ver detalhes ›</strong>
-                </div>
-            </a>
-            
-        </div>
+        <div id="historico"></div>
     </main>
     <script>
+        const listaCorridas = document.getElementById("historico")
 
+        async function buscarMinhasCorridas(){
+            try{
+                const response = await fetch("/api/corridas/minhas")
+                if(!response.ok){
+                    adicionarParagrafo(listaCorridas, "Erro interno no servidor. Recarregue a página")
+                    return
+                }
+                const data = await response.json()
+                renderizar(data.corridas)
+            }catch(err){
+                adicionarParagrafo(listaCorridas, "Erro interno no servidor. Recarregue a página")
+            }
+        }
+
+        function renderizar(corridas){
+            listaCorridas.innerHTML = ""
+            if(corridas.length === 0){
+                adicionarParagrafo(listaCorridas, "Você ainda não participou de nenhuma corrida.")
+                return
+            }
+            listaCorridas.innerHTML = corridas.map(corrida => `
+                <a href="detalhe_corrida.html?id=${corrida.idCorrida}" class="oferta">
+                    <div class="trajeto">
+                        <div class="parada">${escapeHtml(corrida.origem)}
+                            <small>${formatarDataHora(corrida.dataHorario)}</small>
+                        </div>
+                        <div class="parada destino">${escapeHtml(corrida.destino)}</div>
+                    </div>
+                    <div class="motorista">
+                        <img class="avatar" src="../../public/assets/person-circle.svg" alt="">
+                        <div>
+                            <strong>${escapeHtml(corrida.nomeMotorista)}</strong>
+                            <span>${escapeHtml(corrida.modelo)} ${escapeHtml(corrida.cor)}</span>
+                        </div>
+                    </div>
+                    <div class="reserva">
+                        <span class="vagas">${escapeHtml(corrida.situacao)}</span>
+                        <strong>Ver detalhes ›</strong>
+                    </div>
+                </a>
+            `).join("")
+        }
+
+        function escapeHtml(texto){
+            const div = document.createElement("div")
+            div.textContent = texto ?? ""
+            return div.innerHTML
+        }
+
+        function formatarDataHora(dataHora){
+            const dt = new Date(dataHora)
+            const data = dt.toLocaleDateString("pt-BR")
+            const hora = dt.toLocaleTimeString("pt-BR", {hour: "2-digit", minute: "2-digit"})
+            return `${data} às ${hora}`
+        }
+
+        function adicionarParagrafo(objDom, texto){
+            const paragrafo = document.createElement("p")
+            paragrafo.textContent = texto
+            paragrafo.setAttribute("class", "mensagem-erro")
+            objDom.appendChild(paragrafo)
+        }
+
+        buscarMinhasCorridas()
     </script>
 </body>
 </html>

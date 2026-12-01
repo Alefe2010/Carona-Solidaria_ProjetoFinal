@@ -69,3 +69,8 @@ dia 30/11/2026:
 - Adaptações nos bancos e nas entities (alguns atributos das entities iguais do banco e atributos dos banco iguais ao das entities)
 
 - Adaptei os services para se adequar as entities
+
+-atualizei o diagrama de classes
+
+-criei router e controller de corrida
+

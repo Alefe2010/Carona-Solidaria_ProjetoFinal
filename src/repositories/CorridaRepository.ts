@@ -22,4 +22,11 @@ export class CorridaRepository {
             throw new Error("Corrida não encontrada!")
         }
     }
+    public async buscarCorridasUsuario(cpf:string): Promise<Corrida[] | null>{
+        const busca = "SELECT DISTINCT c.* FROM corrida c JOIN ofertaCarona o ON o.idOferta = c.idOferta LEFT JOIN solicitacao s ON s.idOferta = c.idOferta AND s.situacao = 'ACEITA' WHERE o.CPF = ? OR s.CPF = ?"
+
+        const [rows] = await db.execute(busca, [cpf, cpf])
+        const corridas = rows as Corrida[]
+        return corridas || null
+    }
 }

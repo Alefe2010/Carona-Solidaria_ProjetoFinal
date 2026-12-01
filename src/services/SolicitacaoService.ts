@@ -144,10 +144,9 @@ export class SolicitacaoService {
     }
 
     //completo
-    public async buscarSolicitacoesUsuario(cpf: string): Promise<SolicitacaoCarona[]>{
+    public async buscarSolicitacoesUsuario(cpf: string): Promise<SolicitacaoCarona[] | null>{
         if(!cpf){throw Object.assign(new Error("Dados inválidos. Envie um cpf válido"), { status: 400 })}
         const solicitacoes = await this.solicitacaoRepo.buscarSolicitacoesUsuario(cpf)
-        if(!solicitacoes){throw Object.assign(new Error("O usuário não possui solicitações"), { status: 404 })}
 
         return solicitacoes
     }
@@ -159,7 +158,6 @@ export class SolicitacaoService {
         const existOffer = await this.ofertaService.buscarPorId(idOferta)
         if(!existOffer){throw Object.assign(new Error("Não existe essa oferta"), { status: 404 })}
         const solicitacoes = await this.solicitacaoRepo.buscarSolicitacoesOferta(idOferta)
-        if(!solicitacoes){throw Object.assign(new Error("O usuário não possui solicitações"), { status: 404 })}
 
         return solicitacoes
     }
@@ -173,4 +171,3 @@ export class SolicitacaoService {
         return solicitacoesAceitas
     }
 }
- 

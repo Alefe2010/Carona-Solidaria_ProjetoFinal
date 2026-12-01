@@ -157,12 +157,16 @@
             font-family: "Anton", sans-serif;
         }
 
-        .logo p {
-            margin: 0;
-        }
-
         .logo span {
             color: #ff8c00;
+        }
+
+        .menu h2 {
+            color: #cccccc;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 18px;
         }
 
         .menu a {
@@ -186,9 +190,13 @@
             color: white;
         }
 
-        .menu a.ativo {
+        .menu .verde {
             background-color: #1a2b60;
             color: white;
+        }
+
+        .menu .branco {
+            color: #cccccc;
         }
 
         .sair {
@@ -227,56 +235,56 @@
     <div class="lateral">
 
         <div class="logo">
-            <p>Vai<span>Junto!</span></p>
+            Vai<span>Junto!</span>
         </div>
 
         <div class="menu">
+            <h2>menu</h2>
 
-            <a href="/offer">
+            <a href="/offer" class="branco">
                 <i class="bi bi-search"></i>
                 <span>ofertas</span>
             </a>
 
-            <a href="/offer/create" class="ativo">
+            <a href="/offer/create" class="verde">
                 <i class="bi bi-plus-circle"></i>
                 <span>publicar oferta</span>
             </a>
 
-            <a href="/vehicles">
+            <a href="/vehicles" class="branco">
                 <i class="bi bi-car-front"></i>
                 <span>veículos</span>
             </a>
 
-            <a href="pontos_encontro.html">
+            <a href="pontos_encontro.html" class="branco">
                 <i class="bi bi-geo-alt"></i>
                 <span>pontos de encontro</span>
             </a>
 
-            <a href="solicitacoes_recebidas.html">
+            <a href="solicitacoes_recebidas.html" class="branco">
                 <i class="bi bi-inbox"></i>
                 <span>solicitações recebidas</span>
             </a>
 
-            <a href="historico.html">
+            <a href="historico.html" class="branco">
                 <i class="bi bi-clock-history"></i>
                 <span>minhas corridas</span>
             </a>
 
-            <a href="/offer/my-offers">
-                <i class="bi bi-list-ul"></i>
+            <a href="/offer/my-offers" class="branco">
+                <i class="bi bi-signpost-split"></i>
                 <span>minhas ofertas</span>
             </a>
 
-            <a href="avaliacoes.html">
+            <a href="avaliacoes.html" class="branco">
                 <i class="bi bi-star"></i>
                 <span>avaliações</span>
             </a>
 
-            <a href="detalhe_usuario.html">
+            <a href="detalhe_usuario.html" class="branco">
                 <i class="bi bi-person-circle"></i>
                 <span>meu perfil</span>
             </a>
-
         </div>
 
         <div class="sair">

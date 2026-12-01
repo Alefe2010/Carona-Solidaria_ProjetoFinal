@@ -23,10 +23,10 @@ const pontoEncontroRepository = new PontoEncontroRepository()
 const veiculoRepository = new VeiculoRepository()
 
 const usuarioService = new UsuarioService(usuarioRepository)
-const ofertaService = new OfertaService(ofertaCaronaRepository)
+const ofertaService = new OfertaService(ofertaCaronaRepository, veiculoRepository)
 const pontoEncontroService = new PontoEncontroService(pontoEncontroRepository)
 const solicitacaoService = new SolicitacaoService(solicitacaoRepository, ofertaService, pontoEncontroService)
-const corridaService = new CorridaService(corridaRepository, solicitacaoRepository)
+const corridaService = new CorridaService(corridaRepository, solicitacaoRepository, ofertaCaronaRepository)
 const veiculoService = new VeiculoService(veiculoRepository)
 //const avaliacaoService = new AvaliacaoService(avaliacaoRepository)
 
