@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minhas solicitações</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/styles/minhas_solicitacoes.css">
+</head>
+<body>
+    <div class="lateral">
+
+        <div class="logo">VaiJunto!</div>
+
+        <nav class="menu">
+            <a href="/offer">Ofertas</a>
+            <a href="/point">Pontos de Encontro</a>
+            <a href="/requests/my-requests" class="ativo" aria-current="page">Minhas Solicitações</a>
+            <a href="/offer/my-offers">Minhas Corridas</a>
+            <a href="/evaluation">Avaliações</a>
+            <a href="/profile">Meu Perfil</a>
+        </nav>
+
+        <div class="sair">
+            <a href="/auth/logout">sair da conta</a>
+        </div>
+
+    </div>
+
+    <main>
+        <div class="box-cinza">
+            <div class="cabecalho-solicitacoes">
+                <h1>Minhas solicitações</h1>
+                <a href="/offer" class="btn-novo">Buscar ofertas</a>
+            </div>
+
+            <div class="tabela-rolagem" id="tabela-rolagem">
+                <table class="tabela-solicitacoes">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Oferta</th>
+                            <th>Horário</th>
+                            <th>Situação</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="solicitacoes">
+                    </tbody>
+                </table>
+                <p class="mensagem-tabela" id="mensagem-tabela"></p>
+            </div>
+        </div>
+    </main>
+
+    <dialog id="dialog-editar" class="dialog-solicitacao">
+        <form id="form-editar" class="form-dialog">
+            <h2 class="titulo-dialog">Editar solicitação</h2>
+            <p class="texto-dialog">Altere os dados da sua solicitação.</p>
+
+            <div class="campo-dialog">
+                <label for="editar-horario" class="rotulo-dialog">Horário:</label>
+                <input type="time" name="horario" id="editar-horario" class="entrada-dialog" required>
+            </div>
+            <div class="campo-dialog">
+                <label for="editar-ponto" class="rotulo-dialog">Ponto de encontro:</label>
+                <select name="idPontoEncontro" id="editar-ponto" class="entrada-dialog" required></select>
+            </div>
+
+            <p id="mensagem-editar" class="mensagem-dialog"></p>
+
+            <div class="botoes-dialog">
+                <button type="submit" class="btn-salvar">Salvar alterações</button>
+                <button type="button" class="btn-cancelar" data-fechar>Cancelar</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="dialog-excluir" class="dialog-solicitacao">
+        <form id="form-excluir" class="form-dialog">
+            <h2 class="titulo-dialog">Excluir solicitação</h2>
+            <p class="texto-dialog">Tem certeza que deseja excluir a solicitação nº <strong id="excluir-numero"></strong>? Essa ação não pode ser desfeita.</p>
+
+            <p id="mensagem-excluir" class="mensagem-dialog"></p>
+
+            <div class="botoes-dialog">
+                <button type="submit" class="btn-confirmar">Excluir</button>
+                <button type="button" class="btn-cancelar" data-fechar>Cancelar</button>
+            </div>
+        </form>
+    </dialog>
+
+    <script>
+        const tabelaSolicitacoes = document.getElementById("solicitacoes")
+        const mensagemTabela = document.getElementById("mensagem-tabela")
+        const dialogEditar = document.getElementById("dialog-editar")
+        const formEditar = document.getElementById("form-editar")
+        const mensagemEditar = document.getElementById("mensagem-editar")
+        const inputEditarHorario = document.getElementById("editar-horario")
+        const selectPontoEnc = document.getElementById("editar-ponto")
+        const dialogExcluir = document.getElementById("dialog-excluir")
+        const formExcluir = document.getElementById("form-excluir")
+        const mensagemExcluir = document.getElementById("mensagem-excluir")
+        const textoExcluirNumero = document.getElementById("excluir-numero")
+        let idSelecionado = null
+
+        async function buscarMinhasSolicitacoes(){
+            try{
+                const response = await fetch("/api/requests/my-requests")
+                if(!response.ok){
+                    tabelaSolicitacoes.innerHTML = ""
+                    mostrarMensagem("Não foi possível carregar as solicitações.")
+                    return
+                }
+                const data = await response.json()
+                const solicitacoes = Array.isArray(data) ? data : (data.solicitacoes ?? [])
+                renderizar(solicitacoes)
+            }catch(err){
+                tabelaSolicitacoes.innerHTML = ""
+                mostrarMensagem("Erro interno no servidor. Recarregue a página")
+            }
+        }
+
+        async function buscarPontosEncontro(){
+            try{
+                const response = await fetch("/api/pontosEncontro")
+                if(!response.ok){throw new Error()}
+                const data = await response.json()
+                const pontos = Array.isArray(data) ? data : data.pontosEncontro
+                if(pontos.length === 0){
+                    selectPontoEnc.innerHTML = `<option value="">Sem nenhum ponto para carregar</option>`
+                    return
+                }
+                selectPontoEnc.innerHTML = pontos.map(ponto => `
+                    <option value="${ponto.idPontoEncontro}">${ponto.bairro}, ${ponto.rua}, ${ponto.pontoReferencia}</option>
+                `).join("")
+            }catch(err){
+                selectPontoEnc.innerHTML = `<option value="">Erro ao carregar pontos de encontro</option>`
+            }
+        }
+
+        async function lerErro(response, padrao){
+            const corpo = await response.json().catch(() => ({}))
+            return corpo.erro || padrao
+        }
+
+        function renderizar(solicitacoes){
+            if(solicitacoes.length === 0){
+                tabelaSolicitacoes.innerHTML = ""
+                mostrarMensagem("Você não possui nenhuma solicitação.")
+                return
+            }
+            mostrarMensagem("")
+            tabelaSolicitacoes.innerHTML = solicitacoes.map(solicitacao => `
+                <tr>
+                    <td>${solicitacao.idSolicitacao}</td>
+                    <td>${solicitacao.idOferta}</td>
+                    <td>${solicitacao.horario.slice(0, 5)}</td>
+                    <td><span class="selo selo-${solicitacao.situacao.toLowerCase()}">${solicitacao.situacao}</span></td>
+                    <td class="coluna-acoes">
+                        <button type="button" class="btn-editar"
+                            data-id="${solicitacao.idSolicitacao}"
+                            data-horario="${solicitacao.horario.slice(0, 5)}"
+                            data-ponto="${solicitacao.idPontoEncontro}"
+                            ${solicitacao.situacao !== "PENDENTE" ? 'disabled title="Só é possível editar solicitações pendentes"' : ""}>Editar</button>
+                        <button type="button" class="btn-excluir" data-id="${solicitacao.idSolicitacao}">Excluir</button>
+                    </td>
+                </tr>
+            `).join("")
+        }
+
+        function mostrarMensagem(texto){
+            mensagemTabela.textContent = texto
+        }
+
+        tabelaSolicitacoes.addEventListener("click", async (evento) => {
+            const botaoEditar = evento.target.closest(".btn-editar")
+            const botaoExcluir = evento.target.closest(".btn-excluir")
+
+            if(botaoEditar && !botaoEditar.disabled){
+                idSelecionado = botaoEditar.dataset.id
+                inputEditarHorario.value = botaoEditar.dataset.horario
+                mensagemEditar.textContent = ""
+                await buscarPontosEncontro()
+                selectPontoEnc.value = botaoEditar.dataset.ponto
+                dialogEditar.showModal()
+            }
+
+            if(botaoExcluir){
+                idSelecionado = botaoExcluir.dataset.id
+                textoExcluirNumero.textContent = idSelecionado
+                mensagemExcluir.textContent = ""
+                dialogExcluir.showModal()
+            }
+        })
+
+        formEditar.addEventListener("submit", async (event) => {
+            event.preventDefault()
+            const dados = {
+                horario: inputEditarHorario.value,
+                idPontoEncontro: Number(selectPontoEnc.value)
+            }
+            try{
+                const response = await fetch(`/api/requests/${idSelecionado}`, {
+                    method: "PUT",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(dados)
+                })
+                if(!response.ok){
+                    mensagemEditar.textContent = await lerErro(response, "Não foi possível salvar as alterações.")
+                    return
+                }
+                dialogEditar.close()
+                buscarMinhasSolicitacoes()
+            }catch(err){
+                mensagemEditar.textContent = "Erro de conexão. Tente novamente."
+            }
+        })
+
+        formExcluir.addEventListener("submit", async (event) => {
+            event.preventDefault()
+            try{
+                const response = await fetch(`/api/requests/${idSelecionado}`, {
+                    method: "DELETE"
+                })
+                if(!response.ok){
+                    mensagemExcluir.textContent = await lerErro(response, "Não foi possível excluir a solicitação.")
+                    return
+                }
+                dialogExcluir.close()
+                buscarMinhasSolicitacoes()
+            }catch(err){
+                mensagemExcluir.textContent = "Erro de conexão. Tente novamente."
+            }
+        })
+
+        document.addEventListener("click", (evento) => {
+            const botaoFechar = evento.target.closest("[data-fechar]")
+            if(botaoFechar){
+                botaoFechar.closest("dialog").close()
+            }
+        })
+
+        buscarMinhasSolicitacoes()
+    </script>
+</body>
+</html>

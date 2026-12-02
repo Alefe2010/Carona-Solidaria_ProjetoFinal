@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minhas ofertas</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="/styles/minhas_ofertas.css">
+</head>
+<body>
+    <div class="lateral">
+
+        <div class="logo">
+            Vai<span>Junto!</span>
+        </div>
+
+        <nav class="menu">
+            <h2>Menu</h2>
+
+            <a href="/offer">Ofertas</a>
+            <a href="/offer/create">Publicar Oferta</a>
+            <a href="/vehicles">Veículos</a>
+            <a href="/point">Pontos de Encontro</a>
+            <a href="/requests/received-requests">Solicitações Recebidas</a>
+            <a href="/offer/my-offers" class="ativo" aria-current="page">Minhas Ofertas</a>
+            <a href="/rides">Minhas Corridas</a>
+            <a href="/evaluation">Avaliações</a>
+            <a href="/profile">Meu Perfil</a>
+        </nav>
+
+        <div class="sair">
+            <a href="/auth/logout">Sair da Conta</a>
+        </div>
+
+    </div>
+    <dialog id="dialog-editar" class="dialog-editar">
+        <form id="form-editar" class="coluna">
+            <div class="coluna-div">
+                <h1>Editar oferta</h1>
+                <p>Altere as informações da sua corrida.</p>
+            </div>
+
+            <input type="hidden" name="idOferta" id="editar-id">
+
+            <div class="coluna-div">
+                <label for="editar-origem">Local de partida:</label>
+                <input type="text" name="origem" id="editar-origem" required>
+            </div>
+            <div class="coluna-div">
+                <label for="editar-destino">Local de destino:</label>
+                <input type="text" name="destino" id="editar-destino" required>
+            </div>
+            <div class="coluna-div">
+                <label for="editar-data">Data e hora:</label>
+                <input type="datetime-local" name="dataHorario" id="editar-data" required>
+            </div>
+            <div class="coluna-div">
+                <label for="editar-vagas">Quantidade de vagas:</label>
+                <input type="number" name="numeroVagas" id="editar-vagas" min="1" required>
+            </div>
+
+            <p id="mensagem-editar" class="mensagem-erro"></p>
+
+            <div class="linha-div">
+                <button type="submit" class="btn-atualizar">Atualizar</button>
+                <button type="button" id="btn-cancelar-edicao">Cancelar</button>
+            </div>
+        </form>
+    </dialog>
+    <main>
+        <div class="box-cinza">
+            <div class="cabecalho-ofertas">
+                <h1>Minhas ofertas</h1>
+                
+                <a href="/offer/create"class="btn-novo" id="criar-oferta">Nova oferta</a>
+            </div>
+
+            <form action="" method="get" class="barra-busca">
+                <input type="text" name="busca" class="campo-busca" placeholder="Pesquisar por origem, destino ou placa..." aria-label="Pesquisar ofertas">
+                <button type="submit" class="btn-pesquisar">Pesquisar</button>
+            </form>
+
+            <div class="tabela-rolagem" id="tabela-rolagem">
+                <table class="tabela-ofertas">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Origem</th>
+                            <th>Destino</th>
+                            <th>Vagas</th>
+                            <th>Data e horário</th>
+                            <th>Placa do carro</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="ofertas">
+                    </tbody>
+                </table>
+            </div>
+            </div>
+        </div>
+    </main>
+    <script>
+        const tabelaOfertas = document.getElementById("ofertas")
+        const divTabela = document.getElementById("tabela-rolagem")
+        const dialogEditar = document.getElementById("dialog-editar")
+        const formBusca = document.querySelector(".barra-busca")
+        const campoBusca = document.querySelector(".campo-busca")
+        const btnSalvar = document.querySelector("#form-editar .btn-atualizar")
+
+        let todasOfertas = []
+
+        document.getElementById("btn-cancelar-edicao").addEventListener("click", function(){
+            dialogEditar.close()
+        })
+
+        // fecha o dialog ao clicar fora dele (no backdrop)
+        dialogEditar.addEventListener("click", function(e){
+            if(e.target === dialogEditar){
+                dialogEditar.close()
+            }
+        })
+
+        async function buscarMinhasOfertas(){
+            limparMensagens()
+            try{
+                const response = await fetch("/api/ofertas/minhas-ofertas")
+                if(!response.ok){
+                    adicionarParagrafo(divTabela, "Erro interno no servidor. Recarregue a página")
+                    return
+                }
+                const data = await response.json()
+                todasOfertas = Array.isArray(data) ? data : (data.ofertas || [])
+                renderizar(todasOfertas)
+            }catch(err){
+                adicionarParagrafo(divTabela, "Erro interno no servidor. Recarregue a página")
+            }
+        }
+
+        function limparMensagens(){
+            divTabela.querySelectorAll(".mensagem-erro").forEach(p => p.remove())
+        }
+
+        function renderizar(ofertas){
+            tabelaOfertas.innerHTML = ""
+            if(ofertas.length === 0){
+                adicionarParagrafo(divTabela, "Não possui nenhuma oferta.")
+                return
+            }
+            tabelaOfertas.innerHTML = ofertas.map(oferta => `
+                 <tr>
+                    <td>${oferta.idOferta}</td>
+                    <td>${escapeHtml(oferta.origem)}</td>
+                    <td>${escapeHtml(oferta.destino)}</td>
+                    <td>${oferta.numeroVagas}</td>
+                    <td>${formatarDataHora(oferta.dataHorario)}</td>
+                    <td>${escapeHtml(oferta.placa)}</td>
+                    <td class="coluna-acoes">
+                        <a href="#" class="btn-editar" data-id="${oferta.idOferta}" data-origem="${escapeHtml(oferta.origem)}" data-destino="${escapeHtml(oferta.destino)}" data-vagas="${oferta.numeroVagas}" data-data="${oferta.dataHorario}">Editar</a>
+                        <a href="#" class="btn-excluir" data-id="${oferta.idOferta}">Excluir</a>
+                    </td>
+                </tr>
+            `).join("")
+        }
+
+        function escapeHtml(texto){
+            const div = document.createElement("div")
+            div.textContent = texto ?? ""
+            return div.innerHTML
+        }
+
+        function formatarDataHora(dataHora){
+            const dt = new Date(dataHora);
+            const data = dt.toLocaleDateString("pt-BR");
+            const hora = dt.toLocaleTimeString("pt-BR");
+            return `${data} às ${hora}`
+        }
+
+        function adicionarParagrafo(objDom, texto){
+            const paragrafo = document.createElement("p")
+            paragrafo.textContent = texto
+            paragrafo.setAttribute("class", "mensagem-erro")
+            objDom.appendChild(paragrafo)
+        }
+
+
+        formBusca.addEventListener("submit", function(e){
+            e.preventDefault()
+            const termo = campoBusca.value.trim().toLowerCase()
+            if(!termo){
+                renderizar(todasOfertas)
+                return
+            }
+            const filtradas = todasOfertas.filter(oferta =>
+                oferta.origem?.toLowerCase().includes(termo) ||
+                oferta.destino?.toLowerCase().includes(termo) ||
+                oferta.placa?.toLowerCase().includes(termo)
+            )
+            limparMensagens()
+            renderizar(filtradas)
+        })
+
+        tabelaOfertas.addEventListener("click", async function(e){
+            const botao = e.target
+
+            if(botao.classList.contains("btn-editar")){
+                e.preventDefault()
+                document.getElementById("editar-id").value = botao.dataset.id
+                document.getElementById("editar-origem").value = botao.dataset.origem
+                document.getElementById("editar-destino").value = botao.dataset.destino
+                document.getElementById("editar-vagas").value = botao.dataset.vagas
+                document.getElementById("editar-data").value = botao.dataset.data.slice(0, 16)
+                document.getElementById("mensagem-editar").textContent = ""
+                dialogEditar.showModal()
+                document.getElementById("editar-origem").focus()
+            }
+
+            if(botao.classList.contains("btn-excluir")){
+                e.preventDefault()
+                if(botao.dataset.excluindo === "true"){return}
+                if(!confirm("Deseja excluir esta oferta?")){return}
+                botao.dataset.excluindo = "true"
+                try{
+                    const response = await fetch("/api/ofertas/" + botao.dataset.id, {method: "DELETE"})
+                    if(response.ok){
+                        botao.closest("tr").remove()
+                    }else{
+                        alert("Erro ao excluir a oferta")
+                    }
+                }catch(err){
+                    alert("Erro de conexão ao excluir a oferta")
+                }finally{
+                    botao.dataset.excluindo = "false"
+                }
+            }
+        })
+
+        document.getElementById("form-editar").addEventListener("submit", async function(e){
+            e.preventDefault()
+            const dados = Object.fromEntries(new FormData(this))
+            btnSalvar.disabled = true
+            btnSalvar.textContent = "Salvando..."
+            try{
+                const response = await fetch("/api/ofertas/" + dados.idOferta, {
+                    method: "PUT",
+                    headers: {"Content-Type": "application/json"},
+                    body: JSON.stringify(dados)
+                })
+                if(response.ok){
+                    dialogEditar.close()
+                    buscarMinhasOfertas()
+                }else{
+                    document.getElementById("mensagem-editar").textContent = "Erro ao salvar a oferta"
+                }
+            }catch(err){
+                document.getElementById("mensagem-editar").textContent = "Erro de conexão ao salvar a oferta"
+            }finally{
+                btnSalvar.disabled = false
+                btnSalvar.textContent = "Atualizar"
+            }
+        })
+
+        buscarMinhasOfertas()
+
+    </script>
+</body>
+</html>

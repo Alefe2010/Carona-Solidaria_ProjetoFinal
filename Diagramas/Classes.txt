@@ -1,0 +1,226 @@
+classDiagram
+direction TB
+
+class Usuario {
+    -String CPF
+    -String nome
+    -String telefone
+    -String dataNasc
+    -String email
+    -String senha
+    -String cnh
+
+    +toString()
+}
+
+class Veiculo {
+    -String placa
+    -String cor
+    -String modelo
+    -Number qtd_acentos
+    -String CPF
+
+    +toString()
+}
+
+class OfertaCarona {
+    -Number idOferta
+    -Number numeroVagas
+    -String origem
+    -String destino
+    -Date dataHorario
+    -String placa
+    -String CPF
+}
+
+class SolicitacaoCarona {
+    -Number idSolicitacao
+    -String situacao
+    -String horario
+    -Number idOferta
+    -Number idPontoEncontro
+    -String CPF
+
+    +situacaoAceita()
+    +situacaoNegada()
+}
+
+class PontoEncontro {
+    -Number idPontoEncontro
+    -String bairro
+    -String rua
+    -String pontoReferencia
+}
+
+class Avaliacao {
+    -Number idAvaliacao
+    -Number nota
+    -String comentario
+    -String tipoAvaliador
+    -Number idCorrida
+    -Number CPF
+}
+
+class Corrida {
+    -Number idCorrida
+    -String dataHoraFinal
+    -String situacaoCorrida
+    -Number idOferta
+
+    +finalizarCorrida(horaFinal)
+}
+
+class UsuarioRepository {
+    +cadastrarUsuario(CPF, nome, telefone, dataNasc, email, senha, cnh)
+    +buscarPorCPF(cpf)
+    +atualizarDados(cpf, dados)
+    +excluiUsuario(CPF)
+    +filtrarMotoristas()
+    +filtrarPassageiros()
+    +buscarPorEmail(email)
+}
+
+class VeiculoRepository {
+    +cadastrarVeiculo(placa, cor, modelo, qntdAcentos, CPF)
+    +buscarVeiculos()
+    +buscarPorId(placa)
+    +atualizarDados(placa, dados)
+    +excluirVeiculo(placa)
+    +buscarVeiculosUsuario(CPF)
+}
+
+class OfertaCaronaRepository {
+    +cadastrarOferta(numeroVaga, origem, destino, dataHora, CPF, placa)
+    +buscarOfertas()
+    +buscarPorId(idOferta)
+    +atualizarDados(idOferta, dados)
+    +excluirOferta(idOferta)
+    +filtroOfertas(filtro)
+    +buscarOfertasDeUsuario(idUsuario)
+}
+
+class CorridaRepository {
+    +cadastrarCorrida(idOferta)
+    +buscarPorId(idCorrida)
+    +finalizarCorrida(idCorrida)
+    +buscarCorridasUsuario(cpf)
+}
+
+class SolicitacaoRepository {
+    +cadastrarSolicitacao(horario, idPontoEncontro, idOferta, CPF)
+    +buscarPorId(idSolicitacao)
+    +atualizarDados(idSolicitacao, dados)
+    +excluirSolicitacao(idSolicitacao)
+    +buscarSolicitacoesAceitas(idOferta)
+    +mudarSituacaoAceito(idSolicitacao)
+    +mudarSituacaoNegado(idSolicitacao)
+    +buscarSolicitacoesUsuario(cpf)
+    +buscarSolicitacoesOferta(idOferta)
+    +filtrarPassageirosOferta(idOferta)
+}
+
+class AvaliacaoRepository {
+    +criarAvaliacao(idCorrida, nota, comentario, tipoAvaliador, idUsuario)
+    +buscarPorId(idAvaliacao)
+    +filtrarAvaliacaoUsuario(idUsuario)
+}
+
+class UsuarioService {
+    +UsuarioRepository
+
+    +cadastrarUsuario(CPF, nome, telefone, dataNasc, email, senha, cnh)
+    +buscarPorCPF(CPF)
+    +atualizarDados(CPF, dados, cpfLogado)
+    +excluirUsuario(CPF)
+    +buscarPorEmail(email)
+    +filtrarPorTipo(tipo)
+}
+
+class VeiculoService {
+    +VeiculoRepository
+
+    +cadastrarVeiculo(placa, cor, modelo, qntdAcentos, CPF)
+    +buscarVeiculos()
+    +buscarPorId(placa)
+    +atualizarDados(placa, dados, CPF)
+    +excluirVeiculo(placa, CPF)
+    +buscarVeiculosUsuario(CPF)
+}
+
+class OfertaService {
+    +OfertaCaronaRepository
+    +VeiculoRepository
+
+    +criarOferta(numeroVagas, origem, destino, dataHora, cpf, placa)
+    +buscarOfertas()
+    +buscarPorId(idOferta)
+    +atualizarDados(idOferta, dados, cpf)
+    +excluirOferta(idOferta, cpf)
+    +filtroOfertas(filtro)
+    +buscarOfertasDeUsuario(cpf)
+}
+
+class SolicitacaoService {
+    +SolicitacaoRepository
+    +OfertaService
+    +PontoEncontroService
+
+    +cadastrarSolicitacao(horario, idPontoEncontro, idOferta, cpf)
+    +buscarPorId(idSolicitacao)
+    +atualizarDados(idSolicitacao, dados, cpf)
+    +excluirSolicitacao(idSolicitacao, cpf)
+    +solicitacaoAceita(idSolicitacao, cpf)
+    +solicitacaoNegada(idSolicitacao, cpf)
+    +buscarSolicitacoesUsuario(cpf)
+    +buscarSolicitacoesOferta(idOferta)
+    +filtrarSolAceitasOferta(idOferta)
+}
+
+class CorridaService {
+    +CorridaRepository
+    +SolicitacaoRepository
+    +OfertaCaronaRepository
+
+    +buscarCorridasUsuario(cpf)
+    +criarCorrida(idOferta)
+    +buscarPorId(idCorrida)
+    +ListarParticipantesCorrida(idCorrida)
+    +finalizarCorrida(idCorrida)
+}
+
+class AvaliacaoService {
+    +AvaliacaoRepository
+
+    +fazerAvaliacao(idCorrida, nota, comentario, tipoAvaliador, idUsuario)
+    +filtrarAvaliacoes(idUsuario)
+    +mediaAvaliacoes(idUsuario)
+}
+
+Usuario "1" -- "*" Veiculo : Dirige
+Usuario "1" -- "*" OfertaCarona : Publica
+Usuario "1" -- "*" SolicitacaoCarona : Faz
+OfertaCarona "1" *-- "0..*" SolicitacaoCarona : Recebe
+SolicitacaoCarona "0..*" -- "1" PontoEncontro : Possui
+Avaliacao "0..*" -- "1" Usuario : Faz
+Avaliacao "0..*" -- "1" Corrida : Avalia
+OfertaCarona "1" -- "0..1" Corrida : Origina
+
+UsuarioRepository ..> Usuario
+VeiculoRepository ..> Veiculo
+OfertaCaronaRepository ..> OfertaCarona
+CorridaRepository ..> Corrida
+SolicitacaoRepository ..> SolicitacaoCarona
+SolicitacaoRepository ..> Usuario
+AvaliacaoRepository ..> Avaliacao
+
+UsuarioService ..> UsuarioRepository
+VeiculoService ..> VeiculoRepository
+OfertaService ..> OfertaCaronaRepository
+OfertaService ..> VeiculoRepository
+SolicitacaoService ..> SolicitacaoRepository
+SolicitacaoService ..> OfertaService
+SolicitacaoService ..> PontoEncontroService
+CorridaService ..> CorridaRepository
+CorridaService ..> SolicitacaoRepository
+CorridaService ..> OfertaCaronaRepository
+AvaliacaoService ..> AvaliacaoRepository

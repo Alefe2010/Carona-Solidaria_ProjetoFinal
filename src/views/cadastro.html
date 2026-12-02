@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastro</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.13.2/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="/styles/cadastro.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Crie sua conta</h1>
+        <p>Preencha seus dados</p>
+
+        <form class="form-signin" id="form-cadastro">
+            <div class="signin-input">
+                <i class="bi bi-alphabet-uppercase"></i>
+                <input type="text" name="nome" placeholder="Nome completo" required>
+            </div>
+
+            <div class="signin-input">
+                <input type="text" name="cpf" placeholder="CPF" maxlength="14" required>
+            </div>
+
+            <div class="signin-input">
+                <i class="bi bi-person-circle"></i>
+                <input type="email" name="email" placeholder="Email" required>
+            </div>
+
+            <div class="signin-input">
+                <input type="tel" name="telefone" placeholder="Telefone" required>
+            </div>
+
+            <div class="signin-input">
+                <label for="data_nasc">Nascimento:</label>
+                <input type="date" name="data_nasc" required id="data_nasc">
+            </div>
+
+            <div class="signin-input">
+                <i class="bi bi-lock-fill"></i>
+                <input type="password" name="senha" placeholder="Senha" maxlength="8"  required>
+            </div>
+
+            <div class="role-wrapper">
+                <div class="role-selector">
+                    <label class="role-option">
+                        <input type="radio" name="tipo_usuario" value="passageiro" checked>
+                        <span>Passageiro</span>
+                    </label>
+
+                    <label class="role-option">
+                        <input type="radio" name="tipo_usuario" value="motorista">
+                        <span>Motorista</span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="signin-input full-width oculto" id="campo-motorista">
+                <input type="text" name="cnh" id="input-cnh" placeholder="Número da CNH" maxlength="11">
+            </div>
+
+            <div class="cad">
+                <button type="submit" id="signin">Cadastrar</button>
+            </div>
+        </form>
+    </div>
+    <script>
+        const radios = document.querySelectorAll('input[name="tipo_usuario"]');
+        const campoMotorista = document.getElementById('campo-motorista');
+        const inputCnh = document.getElementById('input-cnh');
+
+        radios.forEach(radio => {
+            radio.addEventListener('change', () => {
+                if (radio.value === 'motorista' && radio.checked) {
+                    campoMotorista.classList.remove('oculto');
+                    inputCnh.required = true; // Torna obrigatório apenas se for motorista
+                } else {
+                    campoMotorista.classList.add('oculto');
+                    inputCnh.required = false; // Remove a obrigatoriedade para passageiro
+                    inputCnh.value = ''; // Limpa o texto se o usuário mudar de ideia
+                }
+            });
+        });
+
+        const form = document.getElementById('form-cadastro');
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const formData = new FormData(form);
+            const dados = Object.fromEntries(formData.entries());
+            delete dados.tipo_usuario; // Remove o radio auxiliar antes de enviar
+
+            try {
+                const response = await fetch('/auth/signin', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(dados)
+                });
+
+                const result = await response.json();
+
+                if (response.ok) {
+                    window.location.href = result.redirectUrl; // Redireciona após salvar o cookie
+                } else {
+                    alert(result.message || 'Erro ao cadastrar');
+                }
+            } catch (err) {
+                alert('Erro de conexão com o servidor.');
+            }
+    });
+    </script>
+</body>
+</html>

@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Veículos</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="/styles/veiculos.css">
+</head>
+<body>
+    <div class="lateral">
+
+        <div class="logo">
+            Vai<span>Junto!</span>
+        </div>
+
+        <div class="menu">
+            <h2>menu</h2>
+
+            <a href="/offer">Ofertas</a>
+            <a href="/offer/create">Publicar Oferta</a>
+            <a href="/vehicles" class="ativo" aria-current="page">Veículos</a>
+            <a href="/point">Pontos de Encontro</a>
+            <a href="/requests/received-requests">Solicitações Recebidas</a>
+            <a href="/rides/minhas">Minhas Corridas</a>
+            <a href="/offer/my-offers">Minhas Ofertas</a>
+            <a href="avaliacoes.html">Avaliações</a>
+            <a href="/profile">Meu Perfil</a>
+        </div>
+
+        <div class="sair">
+            <a href="/auth/logout">Sair da Conta</a>
+        </div>
+
+    </div>
+
+    <main>
+        <div class="box-cinza">
+            <div class="cabecalho-veiculos">
+                <h1>Meus veículos</h1>
+                <button type="button" class="btn-novo" id="btn-novo-veiculo">Novo veículo</button>
+            </div>
+
+            <form action="" method="get" class="barra-busca" id="form-busca">
+                <input type="text" name="busca" id="campo-busca" class="campo-busca" placeholder="Pesquisar por placa, modelo ou cor..." aria-label="Pesquisar veículos">
+                <button type="submit" class="btn-pesquisar">Pesquisar</button>
+            </form>
+
+            <div class="tabela-rolagem" id="tabela-rolagem">
+                <table class="tabela-veiculos">
+                    <thead>
+                        <tr>
+                            <th>Placa</th>
+                            <th>Modelo</th>
+                            <th>Cor</th>
+                            <th>Assentos</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="veiculos">
+
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <dialog id="dialog-criar" class="dialog-veiculo">
+        <form id="form-criar" class="form-dialog">
+            <h2 class="titulo-dialog">Novo veículo</h2>
+            <p class="texto-dialog">Informe os dados do seu veículo.</p>
+
+            <div class="campo-dialog">
+                <label for="criar-placa" class="rotulo-dialog">Placa:</label>
+                <input type="text" name="placa" id="criar-placa" class="entrada-dialog" maxlength="8" placeholder="ABC-1D23" required>
+            </div>
+            <div class="campo-dialog">
+                <label for="criar-modelo" class="rotulo-dialog">Modelo:</label>
+                <input type="text" name="modelo" id="criar-modelo" class="entrada-dialog" required>
+            </div>
+            <div class="campo-dialog">
+                <label for="criar-cor" class="rotulo-dialog">Cor:</label>
+                <input type="text" name="cor" id="criar-cor" class="entrada-dialog" required>
+            </div>
+            <div class="campo-dialog">
+                <label for="criar-assentos" class="rotulo-dialog">Quantidade de assentos:</label>
+                <input type="number" name="qntdAcentos" id="criar-assentos" class="entrada-dialog" min="1" required>
+            </div>
+
+            <p id="mensagem-criar" class="mensagem-dialog"></p>
+
+            <div class="botoes-dialog">
+                <button type="submit" class="btn-salvar">Cadastrar veículo</button>
+                <button type="submit" class="btn-cancelar" formmethod="dialog" formnovalidate>Cancelar</button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="dialog-editar" class="dialog-veiculo">
+        <form id="form-editar" class="form-dialog">
+            <h2 class="titulo-dialog">Editar veículo</h2>
+            <p class="texto-dialog">Altere as informações do seu veículo.</p>
+
+            <input type="hidden" name="placaOriginal" id="editar-placa-original">
+
+            <div class="campo-dialog">
+                <label for="editar-placa" class="rotulo-dialog">Placa:</label>
+                <input type="text" name="placa" id="editar-placa" class="entrada-dialog" maxlength="8" required>
+            </div>
+            <div class="campo-dialog">
+                <label for="editar-modelo" class="rotulo-dialog">Modelo:</label>
+                <input type="text" name="modelo" id="editar-modelo" class="entrada-dialog" required>
+            </div>
+            <div class="campo-dialog">
+                <label for="editar-cor" class="rotulo-dialog">Cor:</label>
+                <input type="text" name="cor" id="editar-cor" class="entrada-dialog" required>
+            </div>
+            <div class="campo-dialog">
+                <label for="editar-assentos" class="rotulo-dialog">Quantidade de assentos:</label>
+                <input type="number" name="qntdAcentos" id="editar-assentos" class="entrada-dialog" min="1" required>
+            </div>
+
+            <p id="mensagem-editar" class="mensagem-dialog"></p>
+
+            <div class="botoes-dialog">
+                <button type="submit" class="btn-salvar">Salvar alterações</button>
+                <button type="submit" class="btn-cancelar" formmethod="dialog" formnovalidate>Cancelar</button>
+            </div>
+        </form>
+    </dialog>
+    <script>
+        const tbodyVeic = document.getElementById("veiculos")
+        const divTabelaVeic = document.getElementById("tabela-rolagem")
+        const btnNovoVeiculo = document.getElementById("btn-novo-veiculo")
+        const formBusca = document.getElementById("form-busca")
+        const campoBusca = document.getElementById("campo-busca")
+
+        const dialogCriar = document.getElementById("dialog-criar")
+        const formCriar = document.getElementById("form-criar")
+        const mensagemCriar = document.getElementById("mensagem-criar")
+
+        const dialogEditar = document.getElementById("dialog-editar")
+        const formEditar = document.getElementById("form-editar")
+        const mensagemEditar = document.getElementById("mensagem-editar")
+        const inputPlacaOriginal = document.getElementById("editar-placa-original")
+        const inputEditarPlaca = document.getElementById("editar-placa")
+        const inputEditarModelo = document.getElementById("editar-modelo")
+        const inputEditarCor = document.getElementById("editar-cor")
+        const inputEditarAssentos = document.getElementById("editar-assentos")
+
+        let listaVeiculos = []
+
+        async function buscarMeusVeiculos() {
+            try {
+                const response = await fetch("/api/veiculos/meus-veiculos")
+                if (!response.ok) {
+                    adicionarParagrafo(divTabelaVeic, "Erro interno ao buscar veículos")
+                    console.error("Erro ao buscar veículos:", response.status)
+                    return
+                }
+                const data = await response.json()
+                listaVeiculos = Array.isArray(data) ? data : data.veiculos
+                renderizarVeic(listaVeiculos)
+            } catch (err) {
+                console.error("Erro de conexão:", err)
+                adicionarParagrafo(divTabelaVeic, "Erro de conexão")
+                return
+            }
+        }
+
+        function adicionarParagrafo(objDom,texto){
+            const paragrafo = document.createElement("p")
+            paragrafo.textContent = texto
+            paragrafo.setAttribute("class", "mensagem-erro")
+            objDom.appendChild(paragrafo)
+        }
+
+        async function lerErro(response, padrao){
+            const corpo = await response.json().catch(() => ({}))
+            return corpo.message || corpo.erro || padrao
+        }
+
+        function renderizarVeic(veiculos){
+            if(veiculos.length === 0){
+                tbodyVeic.innerHTML = `<tr><td colspan="5">Sem veículo. Cadastre algum veículo.</td></tr>`
+                return
+            }
+            tbodyVeic.innerHTML = veiculos.map(veiculo => `
+                <tr>
+                    <td>${veiculo.placa}</td>
+                    <td>${veiculo.modelo}</td>
+                    <td>${veiculo.cor}</td>
+                    <td>${veiculo.qtd_acentos}</td>
+                    <td class="coluna-acoes">
+                        <button type="button" class="btn-editar" data-placa="${veiculo.placa}">Editar</button>
+                        <button type="button" class="btn-excluir" data-placa="${veiculo.placa}">Excluir</button>
+                    </td>
+                </tr>
+            `).join("")
+        }
+
+        btnNovoVeiculo.addEventListener("click", () => {
+            mensagemCriar.textContent = ""
+            dialogCriar.showModal()
+        })
+
+        formCriar.addEventListener("submit", async (evento) => {
+            if(evento.submitter.classList.contains("btn-cancelar")){return}
+            evento.preventDefault()
+            const dados = Object.fromEntries(new FormData(formCriar))
+            const response = await fetch("/api/veiculos/criar", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify(dados)
+            })
+            if(response.ok){
+                formCriar.reset()
+                dialogCriar.close()
+                buscarMeusVeiculos()
+            }else{
+                mensagemCriar.textContent = await lerErro(response, "Erro ao cadastrar o veículo")
+            }
+        })
+
+        tbodyVeic.addEventListener("click", async (evento) => {
+            const botaoEditar = evento.target.closest(".btn-editar")
+            const botaoExcluir = evento.target.closest(".btn-excluir")
+
+            if(botaoEditar){
+                const veiculo = listaVeiculos.find(item => item.placa === botaoEditar.dataset.placa)
+                inputPlacaOriginal.value = veiculo.placa
+                inputEditarPlaca.value = veiculo.placa
+                inputEditarModelo.value = veiculo.modelo
+                inputEditarCor.value = veiculo.cor
+                inputEditarAssentos.value = veiculo.qtd_acentos
+                mensagemEditar.textContent = ""
+                dialogEditar.showModal()
+            }
+
+            if(botaoExcluir){
+                if(!confirm("Deseja excluir este veículo?")){return}
+                const response = await fetch("/api/veiculos/" + botaoExcluir.dataset.placa, {method: "DELETE"})
+                if(response.ok){
+                    listaVeiculos = listaVeiculos.filter(item => item.placa !== botaoExcluir.dataset.placa)
+                    botaoExcluir.closest("tr").remove()
+                }else{
+                    alert(await lerErro(response, "Erro ao excluir o veículo"))
+                }
+            }
+        })
+
+        formEditar.addEventListener("submit", async (evento) => {
+            if(evento.submitter.classList.contains("btn-cancelar")){return}
+            evento.preventDefault()
+            const dados = Object.fromEntries(new FormData(formEditar))
+            const response = await fetch("/api/veiculos/" + dados.placaOriginal, {
+                method: "PUT",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify(dados)
+            })
+            if(response.ok){
+                dialogEditar.close()
+                buscarMeusVeiculos()
+            }else{
+                mensagemEditar.textContent = await lerErro(response, "Erro ao salvar o veículo")
+            }
+        })
+
+        formBusca.addEventListener("submit", (evento) => {
+            evento.preventDefault()
+            const termo = campoBusca.value.trim().toLowerCase()
+            const filtrados = listaVeiculos.filter(item => `${item.placa} ${item.modelo} ${item.cor}`.toLowerCase().includes(termo))
+            renderizarVeic(filtrados)
+        })
+
+        buscarMeusVeiculos()
+    </script>
+</body>
+</html>

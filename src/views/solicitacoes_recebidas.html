@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minhas solicitações</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/styles/solicitacoes_recebidas.css">
+</head>
+<body>
+    <div class="lateral">
+
+        <div class="logo">VaiJunto!</div>
+
+        <nav class="menu">
+            <a href="/offer">Ofertas</a>
+            <a href="/offer/create">Publicar Oferta</a>
+            <a href="/vehicles">Veículos</a>
+            <a href="/point">Pontos de Encontro</a>
+            <a href="/requests/received-requests" class="ativo" aria-current="page">Solicitações Recebidas</a>
+            <a href="/rides">Minhas Corridas</a>
+            <a href="/offer/my-offers">Minhas Ofertas</a>
+            <a href="/evaluation">Avaliações</a>
+            <a href="/profile">Meu Perfil</a>
+        </nav>
+
+        <div class="sair">
+            <a href="/auth/logout">Sair da conta</a>
+        </div>
+
+    </div>
+
+    <main>
+        <div class="box-cinza">
+            <div class="cabecalho-solicitacoes">
+                <h1>Solicitações Recebidas</h1>
+                <div class="acoes-cabecalho">
+                    <a href="/offer/my-offers" class="btn-novo">Minhas Ofertas</a>
+                    <button type="button" id="btn-filtrar-aceitas" class="btn-filtro">Ver Apenas Aceitas</button>
+                </div>
+            </div>
+            <div class="tabela-rolagem" id="tabela-rolagem">
+                <table class="tabela-solicitacoes">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Oferta</th>
+                            <th>Passageiro</th>
+                            <th>Horário / Ponto de encontro</th>
+                            <th>Situação</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="solicitacoes">
+                    </tbody>
+                </table>
+                <p class="mensagem-tabela" id="mensagem-tabela"></p>
+            </div>
+        </div>
+    </main>
+    <script>
+        const tabelaSolicitacoes = document.getElementById("solicitacoes");
+        const mensagemTabela = document.getElementById("mensagem-tabela");
+        const btnFiltrarAceitas = document.getElementById("btn-filtrar-aceitas");
+
+        const paramsUrl = new URLSearchParams(window.location.search);
+        const idOfertaAtual = paramsUrl.get("idOferta");
+        let mostrandoApenasAceitas = false;
+
+        function esc(t) {
+            const d = document.createElement("div");
+            d.textContent = t ?? "";
+            return d.innerHTML.replace(/"/g, "&quot;");
+        }
+
+        async function carregarSolicitacoesRecebidas() {
+            const params = new URLSearchParams();
+            if (idOfertaAtual) params.set("idOferta", idOfertaAtual);
+            if (mostrandoApenasAceitas) params.set("situacao", "ACEITA");
+
+            try {
+                const response = await fetch("/api/requests/received?" + params.toString());
+                const data = await response.json().catch(() => ({}));
+
+                if (!response.ok) {
+                    tabelaSolicitacoes.innerHTML = "";
+                    mostrarMensagem(data.message || data.erro || "Não foi possível carregar as solicitações recebidas.");
+                    return;
+                }
+
+                renderizar(Array.isArray(data) ? data : (data.solicitacoes ?? []));
+            } catch (err) {
+                tabelaSolicitacoes.innerHTML = "";
+                mostrarMensagem("Erro de conexão. Recarregue a página.");
+            }
+        }
+
+        function renderizar(solicitacoes) {
+            if (solicitacoes.length === 0) {
+                tabelaSolicitacoes.innerHTML = "";
+                mostrarMensagem(
+                    mostrandoApenasAceitas
+                        ? "Nenhuma solicitação aceita."
+                        : "Você ainda não recebeu nenhuma solicitação."
+                );
+                return;
+            }
+
+            mostrarMensagem("");
+            tabelaSolicitacoes.innerHTML = solicitacoes.map((sol) => {
+                const status = String(sol.situacao || "PENDENTE").toUpperCase();
+                const isPendente = status === "PENDENTE";
+                const ponto = sol.bairro ? `${sol.bairro}, ${sol.rua} (${sol.pontoReferencia})` : "-";
+                const horario = String(sol.horario || "").slice(0, 5);
+                const trajeto = `${sol.origem} → ${sol.destino}`;
+
+                return `
+                    <tr>
+                        <td>${esc(sol.idSolicitacao)}</td>
+                        <td>#${esc(sol.idOferta)} - ${esc(trajeto)}</td>
+                        <td>${esc(sol.nomePassageiro)}<br><small>${esc(sol.telefonePassageiro)}</small></td>
+                        <td>${esc(horario)}<br><small>${esc(ponto)}</small></td>
+                        <td><span class="selo selo-${status.toLowerCase()}">${esc(status)}</span></td>
+                        <td class="coluna-acoes">
+                            <button type="button" class="btn-aceitar" data-id="${esc(sol.idSolicitacao)}"
+                                ${!isPendente ? 'disabled title="Solicitação já respondida"' : ""}>Aceitar</button>
+                            <button type="button" class="btn-negar" data-id="${esc(sol.idSolicitacao)}"
+                                ${!isPendente ? 'disabled title="Solicitação já respondida"' : ""}>Negar</button>
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+        }
+
+        function mostrarMensagem(texto) {
+            mensagemTabela.textContent = texto;
+        }
+
+        // Alterna entre "Todas" e "Apenas Aceitas"
+        btnFiltrarAceitas.addEventListener("click", () => {
+            mostrandoApenasAceitas = !mostrandoApenasAceitas;
+            btnFiltrarAceitas.textContent = mostrandoApenasAceitas ? "Mostrar Todas" : "Ver Apenas Aceitas";
+            carregarSolicitacoesRecebidas();
+        });
+
+        // Delegação de eventos para Aceitar e Negar
+        tabelaSolicitacoes.addEventListener("click", async (evento) => {
+            const btnAceitar = evento.target.closest(".btn-aceitar");
+            const btnNegar = evento.target.closest(".btn-negar");
+
+            if (btnAceitar && !btnAceitar.disabled) {
+                const id = btnAceitar.dataset.id;
+                await responderSolicitacao(id, "aceitar");
+            }
+
+            if (btnNegar && !btnNegar.disabled) {
+                const id = btnNegar.dataset.id;
+                await responderSolicitacao(id, "negar");
+            }
+        });
+
+        async function responderSolicitacao(idSolicitacao, acao, body = {}) {
+            try {
+                const response = await fetch(`/api/requests/${idSolicitacao}/${acao}`, {
+                    method: "PATCH",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify(body)
+                });
+
+                const data = await response.json().catch(() => ({}));
+
+                if (!response.ok) {
+                    alert(data.message || data.erro || "Não foi possível atualizar a solicitação.");
+                    return;
+                }
+
+                carregarSolicitacoesRecebidas();
+            } catch (err) {
+                alert("Erro de conexão ao processar a solicitação.");
+            }
+        }
+
+        // Carrega ao abrir a página
+        carregarSolicitacoesRecebidas();
+    </script>
+</body>
+</html>

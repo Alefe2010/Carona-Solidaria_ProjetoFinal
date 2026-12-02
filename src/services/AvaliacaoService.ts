@@ -1,0 +1,35 @@
+import { AvaliacaoRepository } from "../repositories/AvaliacaoRepository.ts";
+import { Avaliacao } from "../entities/Avaliacao.ts"
+
+export class AvaliacaoService {
+    private AvaliacaoRepo: AvaliacaoRepository
+    constructor(
+        AvaliacaoRepo: AvaliacaoRepository,
+    ) {
+        this.AvaliacaoRepo = AvaliacaoRepo 
+    }
+    public async fazerAvaliacao(idCorrida: number, nota: number, 
+    comentario: string, tipoAvaliador: string, idUsuario: string): Promise<void> {
+        await this.AvaliacaoRepo.criarAvaliacao(idCorrida, nota, comentario, tipoAvaliador, idUsuario)
+    }
+    public async filtrarAvaliacoes(idUsuario: string): Promise<Avaliacao[]> {
+        const avaliacoes = await this.AvaliacaoRepo.filtrarAvaliacaoUsuario(idUsuario)
+        return avaliacoes
+    }
+    public async mediaAvaliacoes(idUsuario: string): Promise<Number> {
+        const avaliacoes = await this.filtrarAvaliacoes(idUsuario);      
+        let soma = 0
+        let quantidadeValida = 0
+
+        for (let i = 0; i < avaliacoes.length; i++) {
+            const avaliacao = avaliacoes[i]?.nota
+            if (avaliacao !== undefined) {
+                soma += avaliacao
+                quantidadeValida++
+            }
+        }
+
+        const media = quantidadeValida > 0 ? soma / quantidadeValida : 0
+        return media
+    }
+}

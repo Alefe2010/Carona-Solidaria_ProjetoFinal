@@ -1,0 +1,56 @@
+import express from "express"
+import cookieParser from "cookie-parser"
+import dotenv from "dotenv"
+import path from "path"
+import { fileURLToPath } from "url"
+import verifyJWT from "./src/middleware/auth.js"
+import authRoutes from "./src/routes/authRoutes.js"
+import ofertasRoutes from "./src/routes/ofertasRoutes.js"
+import ofertasApiRoutes from "./src/routes/ofertasApiRoutes.js"
+import veiculoRoutes from "./src/routes/veiculoRoutes.js"
+import veiculoApiRoutes from "./src/routes/veiculoApiRoutes.js"
+import solicitacaoRoutes from "./src/routes/solicitacaoRoutes.js"
+import solicitacaoApiRoutes from "./src/routes/solicitacaoApiRoutes.js"
+import corridaRoutes from "./src/routes/corridaRoutes.js"
+import corridaApiRoutes from "./src/routes/corridaApiRoutes.js"
+import pontoRoutes from "./src/routes/pontoEncontroRoutes.js"
+import pontoApiRoutes from "./src/routes/pontoEncontroApiRoutes.js"
+import usuarioApiRoutes from "./src/routes/usuarioApiRoutes.js"
+
+dotenv.config()
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
+const app = express()
+app.use(express.json())
+app.use(express.urlencoded({ extended: true }))
+app.use(cookieParser())
+app.use("/styles", express.static(path.join(__dirname, "public", "styles")))
+app.use(express.static(path.join(__dirname, "public")))
+
+const view = (f) => (req, res) => res.sendFile(path.join(__dirname, "src","views", f))
+app.get("/", view("tela_inicio.html"))
+app.use("/auth", authRoutes)
+
+app.get("/profile", verifyJWT, view("detalhes_usuario.html"))
+app.get("/driver", verifyJWT, view("tela_motorista.html"))
+app.get("/passenger", verifyJWT, view("tela_passageiro.html"))
+app.use("/offer", verifyJWT, ofertasRoutes)
+app.use("/vehicles", verifyJWT, veiculoRoutes)
+app.use("/requests", verifyJWT, solicitacaoRoutes)
+app.use("/rides", verifyJWT, corridaRoutes)
+app.use("/point", verifyJWT, pontoRoutes)
+
+app.use("/api/ofertas", verifyJWT, ofertasApiRoutes)
+app.use("/api/offer", verifyJWT, ofertasApiRoutes)
+app.use("/api/veiculos", verifyJWT, veiculoApiRoutes)
+app.use("/api/requests", verifyJWT, solicitacaoApiRoutes)
+app.use("/api/corridas", verifyJWT, corridaApiRoutes)
+app.use("/api/pontosEncontro", verifyJWT, pontoApiRoutes)
+app.use("/api/point", verifyJWT, pontoApiRoutes)
+app.use("/api/usuarios", verifyJWT, usuarioApiRoutes)
+
+app.use((err, req, res, next) => {
+  console.error(err)
+  res.status(500).json({ erro: "Erro interno" })
+})
+const port = process.env.PORT || 3000
+app.listen(port, () => console.log(`http://localhost:${port}`))

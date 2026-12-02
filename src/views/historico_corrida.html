@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Minhas corridas</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <style>
+        :root {
+            --fundo: #f3f4f6;
+            --superficie: #ffffff;
+            --borda: #e5e7eb;
+            --texto: #111a38;
+            --texto-suave: #5f677a;
+            --laranja: #e17100;
+            --laranja-escuro: #b85c00;
+            --laranja-claro: #fdf0e0;
+            --azul: #162556;
+            --azul-hover: #223574;
+            --azul-claro: #e4e8f5;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background-color: var(--fundo);
+            color: var(--texto);
+            display: flex;
+        }
+
+        a:focus-visible {
+            outline: 2px solid var(--laranja);
+            outline-offset: 2px;
+        }
+
+        .lateral {
+            width: 240px;
+            height: 100vh;
+            background-color: #223574;
+            padding: 30px 20px;
+            position: fixed;
+            left: 0;
+            top: 0;
+        }
+
+        .logo {
+            color: white;
+            font-size: 27px;
+            font-weight: bold;
+            margin-bottom: 45px;
+            text-align: center;
+            font-family: "Anton", sans-serif;
+        }
+
+        .logo span {
+            color: #ff8c00;
+        }
+
+        .menu h2 {
+            color: #cccccc;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 18px;
+        }
+
+        .menu a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #cccccc;
+            text-decoration: none;
+            padding: 14px 12px;
+            margin-bottom: 8px;
+            border-radius: 7px;
+            font-size: 14px;
+        }
+
+        .menu a i {
+            font-size: 18px;
+        }
+
+        .menu a:hover {
+            background-color: #1a2b60;
+            color: white;
+        }
+
+        .menu .verde {
+            background-color: #1a2b60;
+            color: white;
+        }
+
+        .menu .branco {
+            color: #cccccc;
+        }
+
+        .sair {
+            position: absolute;
+            bottom: 25px;
+            left: 20px;
+            right: 20px;
+        }
+
+        .sair a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 14px;
+            background-color: #1a2b60;
+            color: white;
+            text-decoration: none;
+            border-radius: 7px;
+            font-size: 14px;
+        }
+
+        .sair a:hover {
+            background-color: #172653;
+        }
+
+        .conteudo {
+            margin-left: 240px;
+            padding: 35px;
+            width: calc(100% - 240px);
+            max-width: 1100px;
+        }
+
+        .topo h1 { font-size: 25px; margin: 0; }
+        .topo p { color: var(--texto-suave); font-size: 14px; margin: 8px 0 28px; }
+
+        .lista-topo h2 { font-size: 19px; margin: 0 0 16px; }
+
+        .oferta {
+            display: grid;
+            grid-template-columns: 1.4fr 1fr auto;
+            gap: 28px;
+            align-items: center;
+            background: var(--superficie);
+            border: 1px solid var(--borda);
+            border-radius: 10px;
+            padding: 22px;
+            margin-bottom: 14px;
+            color: inherit;
+            text-decoration: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .oferta:hover {
+            border-color: var(--laranja);
+            box-shadow: 0 4px 14px rgba(22, 37, 86, 0.08);
+        }
+
+        .trajeto { position: relative; padding-left: 26px; }
+
+        .trajeto::before {
+            content: "";
+            position: absolute;
+            left: 5px;
+            top: 9px;
+            bottom: 9px;
+            width: 2px;
+            background: var(--borda);
+        }
+
+        .parada { position: relative; font-size: 15px; font-weight: bold; }
+        .parada + .parada { margin-top: 18px; }
+
+        .parada::before {
+            content: "";
+            position: absolute;
+            left: -26px;
+            top: 3px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            border: 2px solid var(--laranja);
+            background: white;
+        }
+
+        .parada.destino::before { background: var(--laranja); }
+
+        .parada small {
+            display: block;
+            font-weight: normal;
+            font-size: 13px;
+            color: var(--texto-suave);
+            margin-top: 3px;
+        }
+
+        .motorista { display: flex; align-items: center; gap: 12px; }
+
+        .avatar {
+            width: 44px;
+            height: 44px;
+            display: grid;
+            place-items: center;
+        }
+
+        .motorista strong { display: block; font-size: 14px; }
+        .motorista span { display: block; font-size: 13px; color: var(--texto-suave); margin-top: 3px; }
+
+        .reserva { text-align: right; }
+
+        .vagas {
+            display: inline-block;
+            margin: 0 0 14px;
+            padding: 4px 10px;
+            border-radius: 20px;
+            background: var(--azul-claro);
+            color: var(--azul);
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .vagas.ultima { background: var(--laranja-claro); color: #9a4f00; }
+
+        .reserva strong {
+            display: block;
+            font-size: 14px;
+            color: var(--azul);
+        }
+
+        .oferta:hover .reserva strong { color: var(--laranja); }
+
+        .mensagem-erro { color: #dc3545; }
+
+        @media (max-width: 960px) {
+            .oferta { grid-template-columns: 1fr; gap: 18px; }
+            .reserva { text-align: left; }
+        }
+
+        @media (max-width: 760px) {
+            body { display: block; }
+            .lateral { position: static; width: 100%; height: auto; padding: 20px; }
+            .logo { margin-bottom: 20px; }
+            .sair { position: static; margin-top: 12px; }
+            .conteudo { margin-left: 0; width: 100%; padding: 22px 16px; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="lateral">
+
+        <div class="logo">
+            Vai<span>Junto!</span>
+        </div>
+
+        <div class="menu">
+            <h2>menu</h2>
+
+            <a href="/offer" class="branco">
+                <i class="bi bi-search"></i>
+                <span>ofertas</span>
+            </a>
+
+            <a href="/offer/create" class="branco">
+                <i class="bi bi-plus-circle"></i>
+                <span>publicar oferta</span>
+            </a>
+
+            <a href="/vehicles" class="branco">
+                <i class="bi bi-car-front"></i>
+                <span>veículos</span>
+            </a>
+
+            <a href="/point" class="branco">
+                <i class="bi bi-geo-alt"></i>
+                <span>pontos de encontro</span>
+            </a>
+
+            <a href="/requests/received-requests" class="branco">
+                <i class="bi bi-inbox"></i>
+                <span>solicitações recebidas</span>
+            </a>
+
+            <a href="/rides/minhas" class="verde" aria-current="page">
+                <i class="bi bi-clock-history"></i>
+                <span>minhas corridas</span>
+            </a>
+
+            <a href="/offer/my-offers" class="branco">
+                <i class="bi bi-signpost-split"></i>
+                <span>minhas ofertas</span>
+            </a>
+
+            <a href="avaliacoes.html" class="branco">
+                <i class="bi bi-star"></i>
+                <span>avaliações</span>
+            </a>
+
+            <a href="/profile" class="branco">
+                <i class="bi bi-person-circle"></i>
+                <span>meu perfil</span>
+            </a>
+        </div>
+
+        <div class="sair">
+            <a href="/auth/logout">
+                <i class="bi bi-box-arrow-left"></i>
+                <span>sair da conta</span>
+            </a>
+        </div>
+
+    </div>
+
+    <main class="conteudo">
+
+        <div class="topo">
+            <h1>Minhas corridas</h1>
+            <p>Acompanhe as suas viagens e toque em uma corrida para ver todos os detalhes.</p>
+        </div>
+
+        <div class="lista-topo">
+            <h2>Corridas recentes</h2>
+        </div>
+
+        <div id="historico"></div>
+    </main>
+    <script>
+        const listaCorridas = document.getElementById("historico")
+
+        async function buscarMinhasCorridas(){
+            try{
+                const response = await fetch("/api/corridas/minhas")
+                if(!response.ok){
+                    adicionarParagrafo(listaCorridas, "Erro interno no servidor. Recarregue a página")
+                    return
+                }
+                const data = await response.json()
+                renderizar(data.corridas)
+            }catch(err){
+                adicionarParagrafo(listaCorridas, "Erro interno no servidor. Recarregue a página")
+            }
+        }
+
+        function renderizar(corridas){
+            listaCorridas.innerHTML = ""
+            if(corridas.length === 0){
+                adicionarParagrafo(listaCorridas, "Você ainda não participou de nenhuma corrida.")
+                return
+            }
+            listaCorridas.innerHTML = corridas.map(corrida => `
+                <a href="detalhe_corrida.html?id=${corrida.idCorrida}" class="oferta">
+                    <div class="trajeto">
+                        <div class="parada">${escapeHtml(corrida.origem)}
+                            <small>${formatarDataHora(corrida.dataHorario)}</small>
+                        </div>
+                        <div class="parada destino">${escapeHtml(corrida.destino)}</div>
+                    </div>
+                    <div class="motorista">
+                        <img class="avatar" src="../../public/assets/person-circle.svg" alt="">
+                        <div>
+                            <strong>${escapeHtml(corrida.nomeMotorista)}</strong>
+                            <span>${escapeHtml(corrida.modelo)} ${escapeHtml(corrida.cor)}</span>
+                        </div>
+                    </div>
+                    <div class="reserva">
+                        <span class="vagas">${escapeHtml(corrida.situacao)}</span>
+                        <strong>Ver detalhes ›</strong>
+                    </div>
+                </a>
+            `).join("")
+        }
+
+        function escapeHtml(texto){
+            const div = document.createElement("div")
+            div.textContent = texto ?? ""
+            return div.innerHTML
+        }
+
+        function formatarDataHora(dataHora){
+            const dt = new Date(dataHora)
+            const data = dt.toLocaleDateString("pt-BR")
+            const hora = dt.toLocaleTimeString("pt-BR", {hour: "2-digit", minute: "2-digit"})
+            return `${data} às ${hora}`
+        }
+
+        function adicionarParagrafo(objDom, texto){
+            const paragrafo = document.createElement("p")
+            paragrafo.textContent = texto
+            paragrafo.setAttribute("class", "mensagem-erro")
+            objDom.appendChild(paragrafo)
+        }
+
+        buscarMinhasCorridas()
+    </script>
+</body>
+</html>

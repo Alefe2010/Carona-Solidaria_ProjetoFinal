@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pontos de encontro</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="/styles/ponto_encontro.css">
+</head>
+<body>
+    <aside class="menu-lateral">
+        <div class="logo">Vai<span>Junto!</span></div>
+
+        <nav class="navegacao">
+            <h2>Menu</h2>
+            <a href="/offer">Ofertas</a>
+            <a href="/point/passenger" class="ativo" aria-current="page">Pontos de Encontro</a>
+            <a href="/requests/received-requests">Solicitações Recebidas</a>
+            <a href="/offer/my-offers">Minhas Ofertas</a>
+            <a href="/rides">Minhas Corridas</a>
+            <a href="/evaluation">Avaliações</a>
+            <a href="/profile">Meu Perfil</a>
+        </nav>
+
+        <div class="sair">
+            <a href="/auth/logout">sair da conta</a>
+        </div>
+    </aside>
+
+    <main>
+        <div class="topo">
+            <h1>Pontos de encontro</h1>
+            <p>Consulte os pontos de encontro disponíveis.</p>
+        </div>
+
+        <div class="cartao">
+            <div class="topo-cartao">
+                <h2>Todos os pontos de encontro</h2>
+                <button type="button" class="botao-novo">
+                    <i class="bi bi-plus-circle"></i>
+                    Novo ponto
+                </button>
+            </div>
+
+            <form class="busca">
+                <input type="text" class="campo-busca" placeholder="Pesquisar por bairro, rua ou referência...">
+                <button type="submit" class="botao-pesquisar">Pesquisar</button>
+            </form>
+
+            <div class="rolagem-tabela">
+                <table class="tabela">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Bairro</th>
+                            <th>Rua</th>
+                            <th>Ponto de referência</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+
+    <dialog class="janela">
+        <form class="formulario-janela">
+            <h2 class="titulo-janela">Cadastrar ponto</h2>
+            <p class="texto-janela">Preencha as informações do ponto de encontro.</p>
+
+            <input type="hidden" id="ponto-id">
+
+            <div class="campo">
+                <label for="bairro">Bairro:</label>
+                <input type="text" id="bairro" class="entrada" maxlength="40" required>
+            </div>
+
+            <div class="campo">
+                <label for="rua">Rua:</label>
+                <input type="text" id="rua" class="entrada" maxlength="40" required>
+            </div>
+
+            <div class="campo">
+                <label for="referencia">Ponto de referência:</label>
+                <input type="text" id="referencia" class="entrada" maxlength="40" required>
+            </div>
+
+            <p class="mensagem-erro" id="mensagem-ponto" style="color:#b85c00;font-size:14px"></p>
+
+            <div class="botoes-janela">
+                <button type="submit" class="botao-salvar">Salvar</button>
+                <button type="button" class="botao-cancelar">Cancelar</button>
+            </div>
+        </form>
+    </dialog>
+    <script>
+        const tbody = document.querySelector(".tabela tbody")
+        const dialog = document.querySelector("dialog.janela")
+        const form = document.querySelector(".formulario-janela")
+        const tituloJanela = document.querySelector(".titulo-janela")
+        const mensagem = document.getElementById("mensagem-ponto")
+        const inputId = document.getElementById("ponto-id")
+        const inputBairro = document.getElementById("bairro")
+        const inputRua = document.getElementById("rua")
+        const inputRef = document.getElementById("referencia")
+        const formBusca = document.querySelector("form.busca")
+        const campoBusca = document.querySelector(".campo-busca")
+        let pontos = []
+
+        function esc(t){
+            const d = document.createElement("div")
+            d.textContent = t ?? ""
+            return d.innerHTML.replace(/"/g, "&quot;")
+        }
+        async function lerErro(response, padrao){
+            const corpo = await response.json().catch(() => ({}))
+            return corpo.message || corpo.erro || padrao
+        }
+
+        function renderizar(lista){
+            if(lista.length === 0){
+                tbody.innerHTML = '<tr><td colspan="5">Nenhum ponto de encontro cadastrado.</td></tr>'
+                return
+            }
+            tbody.innerHTML = lista.map(p => `
+                <tr>
+                    <td>${esc(p.idPontoEncontro)}</td>
+                    <td>${esc(p.bairro)}</td>
+                    <td>${esc(p.rua)}</td>
+                    <td>${esc(p.pontoReferencia)}</td>
+                    <td>
+                        <button type="button" class="btn-editar" data-id="${esc(p.idPontoEncontro)}">Editar</button>
+                        <button type="button" class="btn-excluir" data-id="${esc(p.idPontoEncontro)}">Excluir</button>
+                    </td>
+                </tr>`).join("")
+        }
+
+        async function carregar(){
+            try{
+                const response = await fetch("/api/point")
+                if(!response.ok){ tbody.innerHTML = '<tr><td colspan="5">Erro ao carregar os pontos.</td></tr>'; return }
+                const data = await response.json()
+                pontos = Array.isArray(data) ? data : (data.pontos || [])
+                aplicarBusca()
+            }catch(err){
+                tbody.innerHTML = '<tr><td colspan="5">Erro de conexão.</td></tr>'
+            }
+        }
+
+        function aplicarBusca(){
+            const termo = campoBusca.value.trim().toLowerCase()
+            renderizar(pontos.filter(p => `${p.bairro} ${p.rua} ${p.pontoReferencia}`.toLowerCase().includes(termo)))
+        }
+        formBusca.addEventListener("submit", e => { e.preventDefault(); aplicarBusca() })
+
+        function abrirJanela(ponto){
+            mensagem.textContent = ""
+            inputId.value = ponto ? ponto.idPontoEncontro : ""
+            inputBairro.value = ponto ? ponto.bairro : ""
+            inputRua.value = ponto ? ponto.rua : ""
+            inputRef.value = ponto ? ponto.pontoReferencia : ""
+            tituloJanela.textContent = ponto ? "Editar ponto" : "Cadastrar ponto"
+            dialog.showModal()
+        }
+
+        document.querySelector(".botao-novo").addEventListener("click", () => abrirJanela(null))
+        document.querySelector(".botao-cancelar").addEventListener("click", () => dialog.close())
+
+        form.addEventListener("submit", async (e) => {
+            e.preventDefault()
+            const id = inputId.value
+            const dados = {
+                bairro: inputBairro.value.trim(),
+                rua: inputRua.value.trim(),
+                pontoReferencia: inputRef.value.trim()
+            }
+            try{
+                const response = await fetch(id ? "/api/point/" + id : "/api/point", {
+                    method: id ? "PUT" : "POST",
+                    headers: {"Content-Type": "application/json"},
+                    body: JSON.stringify(dados)
+                })
+                if(!response.ok){
+                    mensagem.textContent = await lerErro(response, "Erro ao salvar o ponto")
+                    return
+                }
+                dialog.close()
+                carregar()
+            }catch(err){
+                mensagem.textContent = "Erro de conexão ao salvar o ponto"
+            }
+        })
+
+        tbody.addEventListener("click", async (e) => {
+            const btnEditar = e.target.closest(".btn-editar")
+            const btnExcluir = e.target.closest(".btn-excluir")
+            if(btnEditar){
+                const ponto = pontos.find(p => String(p.idPontoEncontro) === btnEditar.dataset.id)
+                if(ponto) abrirJanela(ponto)
+            }
+            if(btnExcluir){
+                if(!confirm("Deseja excluir este ponto de encontro?")) return
+                const response = await fetch("/api/point/" + btnExcluir.dataset.id, {method: "DELETE"})
+                if(response.ok){ carregar() }
+                else { alert(await lerErro(response, "Erro ao excluir o ponto (ele pode estar em uso).")) }
+            }
+        })
+
+        carregar()
+    </script>
+</body>
+</html>
