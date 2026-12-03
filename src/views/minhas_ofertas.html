@@ -15,7 +15,7 @@
     <div class="lateral">
 
         <div class="logo">
-            Vai<span>Junto!</span>
+            VaiJunto!
         </div>
 
         <nav class="menu">
@@ -24,7 +24,7 @@
             <a href="/offer">Ofertas</a>
             <a href="/offer/create">Publicar Oferta</a>
             <a href="/vehicles">Veículos</a>
-            <a href="/point">Pontos de Encontro</a>
+            <a href="/point/m">Pontos de Encontro</a>
             <a href="/requests/received-requests">Solicitações Recebidas</a>
             <a href="/offer/my-offers" class="ativo" aria-current="page">Minhas Ofertas</a>
             <a href="/rides">Minhas Corridas</a>
@@ -128,7 +128,7 @@
         async function buscarMinhasOfertas(){
             limparMensagens()
             try{
-                const response = await fetch("/api/ofertas/minhas-ofertas")
+                const response = await fetch("/api/offer/my-offers")
                 if(!response.ok){
                     adicionarParagrafo(divTabela, "Erro interno no servidor. Recarregue a página")
                     return
@@ -225,7 +225,7 @@
                 if(!confirm("Deseja excluir esta oferta?")){return}
                 botao.dataset.excluindo = "true"
                 try{
-                    const response = await fetch("/api/ofertas/" + botao.dataset.id, {method: "DELETE"})
+                    const response = await fetch("/api/offer/" + botao.dataset.id, {method: "DELETE"})
                     if(response.ok){
                         botao.closest("tr").remove()
                     }else{
@@ -245,7 +245,7 @@
             btnSalvar.disabled = true
             btnSalvar.textContent = "Salvando..."
             try{
-                const response = await fetch("/api/ofertas/" + dados.idOferta, {
+                const response = await fetch("/api/offer/" + dados.idOferta, {
                     method: "PUT",
                     headers: {"Content-Type": "application/json"},
                     body: JSON.stringify(dados)

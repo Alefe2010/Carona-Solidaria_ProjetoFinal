@@ -48,7 +48,8 @@ h1 {
 }
 .btn-novo {
     background-color: #e17100;
-    color: #162556;
+    color: #fff;
+    text-decoration: none;
     padding: 10px 20px;
     border-radius: 10px;
     font-size: 14px;
@@ -197,7 +198,7 @@ h1 {
 .logo {
     color: white;
     font-size: 27px;
-    font-weight: bold;
+    font-weight: 500;
     margin-bottom: 45px;
     text-align: center;
     font-family: "Anton", sans-serif;

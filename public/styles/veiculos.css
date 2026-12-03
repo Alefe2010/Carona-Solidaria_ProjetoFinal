@@ -261,7 +261,7 @@ h1 {
 .logo {
     color: white;
     font-size: 27px;
-    font-weight: bold;
+    font-weight: 500;
     margin-bottom: 45px;
     text-align: center;
     font-family: "Anton", sans-serif;

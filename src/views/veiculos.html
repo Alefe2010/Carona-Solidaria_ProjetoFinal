@@ -15,7 +15,7 @@
     <div class="lateral">
 
         <div class="logo">
-            Vai<span>Junto!</span>
+            VaiJunto!
         </div>
 
         <div class="menu">
@@ -24,7 +24,7 @@
             <a href="/offer">Ofertas</a>
             <a href="/offer/create">Publicar Oferta</a>
             <a href="/vehicles" class="ativo" aria-current="page">Veículos</a>
-            <a href="/point">Pontos de Encontro</a>
+            <a href="/point/m">Pontos de Encontro</a>
             <a href="/requests/received-requests">Solicitações Recebidas</a>
             <a href="/rides/minhas">Minhas Corridas</a>
             <a href="/offer/my-offers">Minhas Ofertas</a>
@@ -156,7 +156,7 @@
 
         async function buscarMeusVeiculos() {
             try {
-                const response = await fetch("/api/veiculos/meus-veiculos")
+                const response = await fetch("/api/vehicles/my-vehicles")
                 if (!response.ok) {
                     adicionarParagrafo(divTabelaVeic, "Erro interno ao buscar veículos")
                     console.error("Erro ao buscar veículos:", response.status)
@@ -212,7 +212,7 @@
             if(evento.submitter.classList.contains("btn-cancelar")){return}
             evento.preventDefault()
             const dados = Object.fromEntries(new FormData(formCriar))
-            const response = await fetch("/api/veiculos/criar", {
+            const response = await fetch("/api/vehicles/create", {
                 method: "POST",
                 headers: {"Content-Type": "application/json"},
                 body: JSON.stringify(dados)
@@ -243,7 +243,7 @@
 
             if(botaoExcluir){
                 if(!confirm("Deseja excluir este veículo?")){return}
-                const response = await fetch("/api/veiculos/" + botaoExcluir.dataset.placa, {method: "DELETE"})
+                const response = await fetch("/api/vehicles/" + botaoExcluir.dataset.placa, {method: "DELETE"})
                 if(response.ok){
                     listaVeiculos = listaVeiculos.filter(item => item.placa !== botaoExcluir.dataset.placa)
                     botaoExcluir.closest("tr").remove()
@@ -257,7 +257,7 @@
             if(evento.submitter.classList.contains("btn-cancelar")){return}
             evento.preventDefault()
             const dados = Object.fromEntries(new FormData(formEditar))
-            const response = await fetch("/api/veiculos/" + dados.placaOriginal, {
+            const response = await fetch("/api/vehicles/" + dados.placaOriginal, {
                 method: "PUT",
                 headers: {"Content-Type": "application/json"},
                 body: JSON.stringify(dados)

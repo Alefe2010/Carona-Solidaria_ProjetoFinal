@@ -5,11 +5,11 @@ import {cadastrarVeiculo, atualizarDados, excluirVeiculo, buscarPorId, buscarVei
 
 veiculoApiRouter.get("/", buscarVeiculos)
 
-veiculoApiRouter.get("/meus-veiculos", buscarVeiculosUsuario)
+veiculoApiRouter.get("/my-vehicles", buscarVeiculosUsuario)
 
 veiculoApiRouter.get("/:id", buscarPorId)
 
-veiculoApiRouter.post("/criar", cadastrarVeiculo)
+veiculoApiRouter.post("/create", cadastrarVeiculo)
 
 veiculoApiRouter.put("/:id", atualizarDados)
 

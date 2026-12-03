@@ -14,13 +14,12 @@ const pontoRepository = new PontoEncontroRepository()
 const veiculoRepository = new VeiculoRepository() 
 const ofertaService = new OfertaService(ofertaRepository, veiculoRepository)
 const pontoService = new PontoEncontroService(pontoRepository)
-const solicitcaoService = new SolicitacaoService(solicitacaoRepository, ofertaService, pontoService)
+const solicitacaoService = new SolicitacaoService(solicitacaoRepository, ofertaService, pontoService)
 
 // concluido
 export const buscarSolicitacoesUsuario = async(req, res) =>{
     try{
-        const token = req.cookies.token
-        const cpf = jwt.verify(token, process.env.jwt_secret).CPF
+        const cpf = req.user.CPF;
         const solicitacoesUser = await solicitcaoService.buscarSolicitacoesUsuario(cpf)
         res.status(200).json({solicitacoes: solicitacoesUser})
     }
@@ -31,11 +30,10 @@ export const buscarSolicitacoesUsuario = async(req, res) =>{
 // concluido
 export const cadastrarSolicitacao = async(req, res) => {
     try{
-        const {horario, idPontoEncontro, idOferta, CPF} = req.body
-        const token = req.cookies?.token
-        const cpf = jwt.verify(token, process.env.jwt_secret).CPF
+        const {horario, idPontoEncontro, idOferta} = req.body
+        const cpf = req.user.CPF;
 
-        await solicitcaoService.cadastrarSolicitacao(horario, idPontoEncontro, idOferta, cpf)
+        await solicitacaoService.cadastrarSolicitacao(horario, idPontoEncontro, idOferta, cpf)
         return res.status(200).json({message: "Solicitação cadastrada"})
     }
     catch(err){
@@ -57,8 +55,7 @@ export const atualizarDados = async(req, res) => {
     try{
         const {horario, idPontoEncontro} = req.body
         const idSolicitacao = req.params.id
-        const token = req.cookies?.token
-        const cpf = jwt.verify(token, process.env.jwt_secret).CPF
+        const cpf = req.user.CPF;
         const dadosSolic = {idPontoEncontro: idPontoEncontro, horario: horario}
         
         await solicitcaoService.atualizarDados(idSolicitacao, dadosSolic, cpf)
@@ -72,9 +69,8 @@ export const atualizarDados = async(req, res) => {
 export const excluirSolicitacao = async(req, res) => {
     try{
         const idSol = req.params.id
-        const token = req.cookies?.token
-        const cpf = jwt.verify(token, process.env.jwt_secret).CPF
-        await solicitcaoService.excluirSolicitacao(idSol, cpf)
+        const cpf = req.user.CPF;
+        await solicitacaoService.excluirSolicitacao(idSol, cpf)
         return res.status(200).json({message: "Deletado com sucesso!"})
     }
     catch(err){
@@ -84,9 +80,8 @@ export const excluirSolicitacao = async(req, res) => {
 export const solicitacaoAceita = async(req, res) => {
     try{
         const idSol = req.params.id
-        const token = req.cookies?.token
-        const cpf = jwt.verify(token, process.env.jwt_secret).CPF
-        await solicitcaoService.solicitacaoAceita(idSol, cpf)
+        const cpf = req.user.CPF;
+        await solicitacaoService.solicitacaoAceita(idSol, cpf)
         res.status(200).json({message: "Solicitação aceita!"})
     }
     catch(err){
@@ -96,9 +91,8 @@ export const solicitacaoAceita = async(req, res) => {
 export const solicitacaoNegada = async(req, res) => {
     try{
         const idSol = req.params.id
-        const token = req.cookies?.token
-        const cpf = jwt.verify(token, process.env.jwt_secret).CPF
-        await solicitcaoService.solicitacaoNegada(idSol, cpf)
+        const cpf = req.user.CPF;
+        await solicitacaoService.solicitacaoNegada(idSol, cpf)
         res.status(200).json({message: "Solicitação negada!"})
     }
     catch(err){
@@ -108,7 +102,7 @@ export const solicitacaoNegada = async(req, res) => {
 export const filtrarSolAceitasOferta = async(req, res) => {
     try{
         const idOferta = req.params.id
-        const solicitacoes = await solicitcaoService.filtrarSolAceitasOferta(idOferta)
+        const solicitacoes = await solicitacaoService.filtrarSolAceitasOferta(idOferta)
         res.status(200).json({solicitacoes: solicitacoes})
     }
     catch(err){
@@ -117,7 +111,7 @@ export const filtrarSolAceitasOferta = async(req, res) => {
 export const buscarSolicitacoesOferta = async(req, res)=>{
     try{
         const idOferta = req.params.id
-        const solicitacoes = await solicitcaoService.buscarSolicitacoesOferta(idOferta)
+        const solicitacoes = await solicitacaoService.buscarSolicitacoesOferta(idOferta)
         res.status(200).json({solicitacoes: solicitacoes})
     }
     catch(err){
@@ -126,10 +120,9 @@ export const buscarSolicitacoesOferta = async(req, res)=>{
 
 export const buscarSolicitacoesRecebidas = async(req, res)=>{
     try{
-        const token = req.cookies?.token
-        const cpf = jwt.verify(token, process.env.jwt_secret).CPF
+        const cpf = req.user.CPF;
         const {idOferta, situacao} = req.query
-        const solicitacoes = await solicitcaoService.buscarSolicitacoesRecebidas(cpf, idOferta, situacao)
+        const solicitacoes = await solicitacaoService.buscarSolicitacoesRecebidas(cpf, idOferta, situacao)
         res.status(200).json({solicitacoes: solicitacoes})
     }
     catch(err){

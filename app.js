@@ -15,6 +15,8 @@ import corridaRoutes from "./src/routes/corridaRoutes.js"
 import corridaApiRoutes from "./src/routes/corridaApiRoutes.js"
 import pontoRoutes from "./src/routes/pontoEncontroRoutes.js"
 import pontoApiRoutes from "./src/routes/pontoEncontroApiRoutes.js"
+import avaliacaoRoutes from "./src/routes/avaliacaoRoutes.js"
+import avaliacaoApiRoutes from "./src/routes/avaliacaoApiRoutes.js"
 import usuarioApiRoutes from "./src/routes/usuarioApiRoutes.js"
 
 dotenv.config()
@@ -38,15 +40,15 @@ app.use("/vehicles", verifyJWT, veiculoRoutes)
 app.use("/requests", verifyJWT, solicitacaoRoutes)
 app.use("/rides", verifyJWT, corridaRoutes)
 app.use("/point", verifyJWT, pontoRoutes)
+app.use("/evaluation", verifyJWT, avaliacaoRoutes)
 
-app.use("/api/ofertas", verifyJWT, ofertasApiRoutes)
 app.use("/api/offer", verifyJWT, ofertasApiRoutes)
-app.use("/api/veiculos", verifyJWT, veiculoApiRoutes)
+app.use("/api/vehicles", verifyJWT, veiculoApiRoutes)
 app.use("/api/requests", verifyJWT, solicitacaoApiRoutes)
-app.use("/api/corridas", verifyJWT, corridaApiRoutes)
-app.use("/api/pontosEncontro", verifyJWT, pontoApiRoutes)
+app.use("/api/rides", verifyJWT, corridaApiRoutes)
 app.use("/api/point", verifyJWT, pontoApiRoutes)
-app.use("/api/usuarios", verifyJWT, usuarioApiRoutes)
+app.use("/api/evaluation", verifyJWT, avaliacaoApiRoutes)
+app.use("/api/users", verifyJWT, usuarioApiRoutes)
 
 app.use((err, req, res, next) => {
   console.error(err)

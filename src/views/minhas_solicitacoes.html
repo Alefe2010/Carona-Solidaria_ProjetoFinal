@@ -17,7 +17,7 @@
 
         <nav class="menu">
             <a href="/offer">Ofertas</a>
-            <a href="/point">Pontos de Encontro</a>
+            <a href="/point/p">Pontos de Encontro</a>
             <a href="/requests/my-requests" class="ativo" aria-current="page">Minhas Solicitações</a>
             <a href="/offer/my-offers">Minhas Corridas</a>
             <a href="/evaluation">Avaliações</a>
@@ -126,7 +126,7 @@
 
         async function buscarPontosEncontro(){
             try{
-                const response = await fetch("/api/pontosEncontro")
+                const response = await fetch("/api/point")
                 if(!response.ok){throw new Error()}
                 const data = await response.json()
                 const pontos = Array.isArray(data) ? data : data.pontosEncontro

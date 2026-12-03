@@ -266,10 +266,11 @@ h1 {
 
 .logo {
     color: white;
-    font-size: 25px;
+    font-size: 27px;
     margin-bottom: 45px;
     font-family: "Anton", sans-serif;
     text-align: center;
+    font-weight: 500;
 }
 
 .menu h2 {
