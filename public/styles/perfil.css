@@ -1,0 +1,182 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  padding-left: 240px;
+  padding-bottom: 60px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  background-color: #f4f6f9;
+  color: #1f2937;
+  line-height: 1.5;
+}
+
+/* ===== MENU LATERAL (padrão único, baseado em tela_motorista.css) ===== */
+.lateral,
+.menu-lateral {
+    width: 240px;
+    height: 100vh;
+    background-color: #162556;
+    padding: 30px 20px;
+    position: fixed;
+    left: 0;
+    top: 0;
+    margin: 0;
+    font-family: Arial, sans-serif;
+    font-size: 16px;
+    line-height: normal;
+    text-align: left;
+}
+
+.lateral *,
+.menu-lateral * {
+    box-sizing: border-box;
+}
+
+.logo {
+    color: white;
+    font-size: 27px;
+    font-weight: bold;
+    margin: 0 0 45px;
+    padding: 0;
+    line-height: normal;
+    text-align: center;
+    font-family: "Anton", sans-serif;
+}
+
+.logo p {
+    margin: 0;
+}
+
+.logo span {
+    color: #ff8c00;
+}
+
+.menu h2 {
+    color: #cccccc;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: bold;
+    line-height: normal;
+    margin: 0.83em 0 18px;
+    padding: 0;
+}
+
+.menu a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #cccccc;
+    text-decoration: none;
+    padding: 14px 12px;
+    margin-bottom: 8px;
+    border-radius: 7px;
+    font-size: 14px;
+    font-weight: normal;
+    line-height: normal;
+}
+
+.menu a i {
+    font-size: 18px;
+    line-height: 1;
+}
+
+.menu a:hover {
+    background-color: #1a2b60;
+    color: white;
+}
+
+.menu .verde,
+.menu .ativo,
+.menu a.verde,
+.menu a.ativo,
+.menu a.verde:hover,
+.menu a.ativo:hover {
+    background-color: #223574;
+    color: white;
+    box-shadow: inset 3px 0 0 #e17100;
+}
+
+.menu .branco {
+    color: #cccccc;
+}
+
+.sair {
+    position: absolute;
+    bottom: 25px;
+    left: 20px;
+    right: 20px;
+}
+
+.sair a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 14px;
+    text-align: center;
+    background-color: #1a2b60;
+    color: white;
+    text-decoration: none;
+    border-radius: 7px;
+    font-size: 14px;
+    font-weight: normal;
+    line-height: normal;
+}
+
+.sair a:hover {
+    background-color: #172653;
+}
+
+@media (max-width: 760px) {
+    .lateral,
+    .menu-lateral { position: static; width: 100%; height: auto; padding: 20px; }
+    .logo { margin-bottom: 20px; }
+    .sair { position: static; margin-top: 12px; }
+}
+/* ===== FIM MENU LATERAL ===== */
+
+.conteudo { max-width: 1000px; margin: 0 auto; padding: 40px 24px 0; }
+
+.topo h1 { font-size: 24px; font-weight: 700; color: #162556; }
+.topo p { margin-top: 4px; font-size: 14px; color: #6b7280; }
+
+.card { background: #fff; border: 1px solid #e5e7eb; border-radius: 16px; padding: 24px; box-shadow: 0 4px 20px rgba(0,0,0,.04); margin-top: 24px; }
+.card h2 { display: flex; align-items: center; gap: 10px; font-size: 18px; color: #162556; margin-bottom: 18px; }
+.card h2 i { color: #e17100; }
+
+.cabecalho { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+.avatar { width: 76px; height: 76px; border-radius: 50%; background: #162556; color: #fff; display: flex; align-items: center; justify-content: center; font-size: 30px; font-weight: 700; flex: none; }
+.cabecalho .nome { font-size: 22px; font-weight: 700; color: #162556; }
+.tag { display: inline-block; margin-top: 6px; padding: 3px 12px; border-radius: 999px; font-size: 11px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; }
+.tag.motorista { background: #e0e7ff; color: #162556; }
+.tag.passageiro { background: #dcfce7; color: #166534; }
+.nota-perfil { margin-left: auto; text-align: right; }
+.nota-perfil strong { display: block; font-size: 30px; color: #162556; line-height: 1.1; }
+.nota-perfil .estrelas { color: #e17100; letter-spacing: 2px; }
+.nota-perfil small { display: block; color: #6b7280; font-size: 12px; margin-top: 2px; }
+
+.dados { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; }
+.dado span { display: block; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; color: #6b7280; margin-bottom: 4px; }
+.dado strong { font-size: 15px; color: #1f2937; font-weight: 600; word-break: break-word; }
+
+.veiculos { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 14px; }
+.veiculo { border: 1px solid #e5e7eb; border-radius: 12px; padding: 16px; background: #fafbfc; }
+.veiculo .modelo { display: flex; align-items: center; gap: 8px; font-weight: 700; color: #162556; }
+.veiculo .modelo i { color: #e17100; }
+.veiculo .placa { display: inline-block; margin: 8px 0; padding: 2px 10px; border: 1px solid #1f2937; border-radius: 5px; font-weight: 700; letter-spacing: 1px; font-size: 13px; background: #fff; }
+.veiculo p { font-size: 13px; color: #6b7280; }
+
+.link-veiculos { display: inline-block; margin-top: 16px; font-size: 14px; font-weight: 600; color: #162556; text-decoration: none; }
+.link-veiculos:hover { text-decoration: underline; }
+
+.mensagem { padding: 24px; border: 1px dashed #d1d5db; border-radius: 12px; text-align: center; color: #6b7280; }
+
+@media (max-width: 760px) {
+  body { padding-left: 0; }
+  .conteudo { padding: 24px 16px 0; }
+  .nota-perfil { margin-left: 0; text-align: left; }
+}

@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Avaliações · Passageiro</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/styles/avaliacoes.css">
+</head>
+<body>
+  <aside class="lateral">
+    <div class="logo">VaiJunto!</div>
+    <nav class="menu">
+      <h2>menu</h2>
+      <a href="/passenger" class="branco">
+        <i class="bi bi-house-door"></i>
+        <span>Início</span>
+      </a>
+      <a href="/offer" class="branco">
+        <i class="bi bi-search"></i>
+        <span>Procurar Ofertas</span>
+      </a>
+      <a href="/point/p" class="branco">
+        <i class="bi bi-geo-alt"></i>
+        <span>Pontos de Encontro</span>
+      </a>
+      <a href="/requests/my-requests" class="branco">
+        <i class="bi bi-inbox"></i>
+        <span>Minhas Solicitações</span>
+      </a>
+      <a href="/rides" class="branco">
+        <i class="bi bi-clock-history"></i>
+        <span>Minhas Corridas</span>
+      </a>
+      <a href="/evaluation" class="verde">
+        <i class="bi bi-star"></i>
+        <span>Avaliações</span>
+      </a>
+      <a href="/profile" class="branco">
+        <i class="bi bi-person-circle"></i>
+        <span>Meu Perfil</span>
+      </a>
+    </nav>
+    <div class="sair">
+      <a href="/auth/logout">
+        <i class="bi bi-box-arrow-left"></i>
+        <span>Sair da Conta</span>
+      </a>
+    </div>
+  </aside>
+
+  <main class="conteudo">
+    <header class="topo">
+      <h1>Avaliações</h1>
+      <p>Veja o que os motoristas dizem sobre você e avalie o motorista das suas corridas</p>
+    </header>
+
+    <section class="resumo">
+      <div class="resumo-card">
+        <span>Nota média (de motoristas)</span>
+        <strong id="media">-</strong>
+        <div class="estrelas" id="media-estrelas"></div>
+      </div>
+      <div class="resumo-card">
+        <span>Total de avaliações recebidas</span>
+        <strong id="total">0</strong>
+      </div>
+    </section>
+
+    <section class="card avaliar">
+      <h2>Avaliar um motorista</h2>
+      <p class="sub">Escolha a corrida em que você foi passageiro e dê uma nota de 1 a 5.</p>
+
+      <form id="form-avaliacao" novalidate>
+        <div class="form-grid">
+          <div class="campo">
+            <label for="corrida">Corrida</label>
+            <select id="corrida" required><option value="">Carregando corridas...</option></select>
+          </div>
+          <div class="campo">
+            <label for="avaliado" id="label-avaliado">Motorista</label>
+            <select id="avaliado" required disabled><option value="">Escolha uma corrida</option></select>
+          </div>
+          <div class="campo cheio">
+            <label>Nota</label>
+            <div class="nota-input" id="nota-input" role="radiogroup" aria-label="Nota de 1 a 5">
+              <button type="button" data-nota="1" aria-label="1 estrela">★</button>
+              <button type="button" data-nota="2" aria-label="2 estrelas">★</button>
+              <button type="button" data-nota="3" aria-label="3 estrelas">★</button>
+              <button type="button" data-nota="4" aria-label="4 estrelas">★</button>
+              <button type="button" data-nota="5" aria-label="5 estrelas">★</button>
+            </div>
+          </div>
+          <div class="campo cheio">
+            <label for="comentario">Comentário (opcional)</label>
+            <textarea id="comentario" maxlength="500" placeholder="Como foi a experiência?"></textarea>
+            <span class="contador" id="contador">0/500</span>
+          </div>
+        </div>
+        <div class="acoes">
+          <button type="submit" class="btn" id="btn-enviar">Enviar avaliação</button>
+          <span class="feedback" id="feedback" role="status"></span>
+        </div>
+      </form>
+    </section>
+
+    <h2 class="titulo-lista">Avaliações feitas por motoristas</h2>
+    <section class="lista-avaliacoes" id="avaliacoes">
+      <div class="mensagem">Carregando avaliações...</div>
+    </section>
+  </main>
+
+  <script>
+    // Lê JSON sem quebrar quando o servidor devolve HTML (rota não montada, login expirado...)
+    async function lerJSON(res) {
+        const texto = await res.text();
+        try { return JSON.parse(texto); }
+        catch (e) {
+            return { message: res.status === 401 || res.redirected ? "Sessão expirada. Faça login novamente." : `Resposta inesperada do servidor (${res.status}) em ${res.url ? new URL(res.url).pathname : "a requisição"}.` };
+        }
+    }
+
+    function esc(valor) {
+        const d = document.createElement("div");
+        d.textContent = valor ?? "";
+        return d.innerHTML;
+    }
+
+    function gerarEstrelas(nota) {
+        const n = Math.max(0, Math.min(5, Math.round(Number(nota) || 0)));
+        return "★".repeat(n) + "☆".repeat(5 - n);
+    }
+
+
+    const API = "/api/evaluation";
+    const elMedia = document.getElementById("media");
+    const elMediaEstrelas = document.getElementById("media-estrelas");
+    const elTotal = document.getElementById("total");
+    const elLista = document.getElementById("avaliacoes");
+    const elCorrida = document.getElementById("corrida");
+    const elAvaliado = document.getElementById("avaliado");
+    const elLabelAvaliado = document.getElementById("label-avaliado");
+    const elComentario = document.getElementById("comentario");
+    const elContador = document.getElementById("contador");
+    const elFeedback = document.getElementById("feedback");
+    const elBtn = document.getElementById("btn-enviar");
+    const elNota = document.getElementById("nota-input");
+
+    let corridas = [];
+    let nota = 0;
+    // Esta página mostra SOMENTE avaliações feitas por motoristas (filtro automático)
+    const TIPO = "MOTORISTA";
+    const PAPEL = "PASSAGEIRO";
+
+    // ---------- Filtro automático: só avaliações feitas por motoristas ----------
+    async function carregarAvaliacoes() {
+        const qs = `?tipo=${TIPO}`;
+        try {
+            const res = await fetch(API + qs);
+            const data = await lerJSON(res);
+            if (!res.ok) { elLista.innerHTML = `<div class="mensagem">${esc(data.message || "Não foi possível carregar as avaliações.")}</div>`; return; }
+            const lista = (data.avaliacoes ?? []).map(a => ({
+                idCorrida: a.idCorrida, nota: Number(a.nota), comentario: a.comentario || "",
+                tipoAvaliador: String(a.tipoAvaliador || "").toUpperCase()
+            }));
+            renderizarAvaliacoes(lista);
+        } catch (e) {
+            elLista.innerHTML = '<div class="mensagem">Erro de conexão ao carregar avaliações.</div>';
+        }
+    }
+
+    function renderizarAvaliacoes(lista) {
+        if (!lista.length) { elLista.innerHTML = '<div class="mensagem">Nenhuma avaliação encontrada.</div>'; return; }
+        elLista.innerHTML = lista.map(av => `
+          <article class="avaliacao-card">
+            <div class="avaliacao-topo">
+              <span class="tag ${av.tipoAvaliador === "MOTORISTA" ? "motorista" : "passageiro"}">Avaliação de ${esc(av.tipoAvaliador.toLowerCase() || "usuário")}</span>
+              <span class="avaliacao-corrida">Corrida #${esc(av.idCorrida)}</span>
+            </div>
+            <div class="avaliacao-nota"><span class="estrelas">${gerarEstrelas(av.nota)}</span><strong>${av.nota.toFixed(1)}</strong></div>
+            <p class="avaliacao-comentario">${av.comentario ? esc(av.comentario) : "<em>Sem comentário.</em>"}</p>
+          </article>`).join("");
+    }
+
+    // ---------- Média (sempre sobre todas as avaliações recebidas) ----------
+    async function carregarMedia() {
+        try {
+            const [resMedia, resTotal] = await Promise.all([fetch(API + "/avg?tipo=" + TIPO), fetch(API + "?tipo=" + TIPO)]);
+            const total = resTotal.ok ? ((await lerJSON(resTotal)).avaliacoes ?? []).length : 0;
+            elTotal.textContent = total;
+            if (resMedia.ok) {
+                const media = Number((await lerJSON(resMedia)).mediaAval);
+                elMedia.textContent = total > 0 && !Number.isNaN(media) ? media.toFixed(1) : "-";
+                elMediaEstrelas.textContent = total > 0 ? gerarEstrelas(media) : "";
+            }
+        } catch (e) { /* mantém valores atuais */ }
+    }
+
+    // ---------- Cadastrar avaliação ----------
+    async function carregarCorridas() {
+        let erroMsg = "";
+        try {
+            const res = await fetch(API + "/available");
+            const data = await lerJSON(res);
+            if (!res.ok) throw new Error(data.message);
+            corridas = (data.corridas ?? []).filter(c => c.papel === PAPEL);
+        } catch (e) { corridas = []; erroMsg = e.message; }
+
+        if (!corridas.length) {
+            elCorrida.innerHTML = `<option value="">${esc(erroMsg || "Você ainda não tem corridas para avaliar o motorista")}</option>`;
+            elCorrida.disabled = true;
+            elBtn.disabled = true;
+            return;
+        }
+        elCorrida.disabled = false;
+        elBtn.disabled = false;
+        elCorrida.innerHTML = '<option value="">Selecione a corrida</option>' + corridas.map(c => {
+            const data = c.dataHorario ? new Date(c.dataHorario).toLocaleDateString("pt-BR") : "";
+            return `<option value="${c.idCorrida}">#${c.idCorrida} · ${esc(c.origem)} → ${esc(c.destino)}${data ? " · " + data : ""}</option>`;
+        }).join("");
+    }
+
+    // O tipo do avaliador é o papel dele na corrida: motorista avalia passageiro, passageiro avalia motorista
+    elCorrida.addEventListener("change", () => {
+        const c = corridas.find(x => String(x.idCorrida) === elCorrida.value);
+        if (!c) {
+            elAvaliado.innerHTML = '<option value="">Escolha uma corrida</option>';
+            elAvaliado.disabled = true;
+            elLabelAvaliado.textContent = "Motorista";
+            return;
+        }
+        elLabelAvaliado.textContent = "Motorista";
+        elAvaliado.innerHTML = c.alvos.map(a => `<option value="${esc(a.CPF)}">${esc(a.nome)}</option>`).join("");
+        elAvaliado.disabled = c.alvos.length === 1;
+    });
+
+    elNota.addEventListener("click", (ev) => {
+        const b = ev.target.closest("button[data-nota]");
+        if (!b) return;
+        nota = Number(b.dataset.nota);
+        elNota.querySelectorAll("button").forEach(x => x.classList.toggle("on", Number(x.dataset.nota) <= nota));
+    });
+
+    elComentario.addEventListener("input", () => { elContador.textContent = `${elComentario.value.length}/500`; });
+
+    function mostrar(msg, tipo) { elFeedback.textContent = msg; elFeedback.className = "feedback " + tipo; }
+
+    document.getElementById("form-avaliacao").addEventListener("submit", async (ev) => {
+        ev.preventDefault();
+        if (!elCorrida.value) return mostrar("Selecione a corrida.", "erro");
+        if (!elAvaliado.value) return mostrar("Selecione quem será avaliado.", "erro");
+        if (!nota) return mostrar("Escolha uma nota de 1 a 5.", "erro");
+
+        elBtn.disabled = true;
+        try {
+            const res = await fetch(API, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ idCorrida: Number(elCorrida.value), CPF: elAvaliado.value, nota, comentario: elComentario.value.trim() })
+            });
+            const data = await lerJSON(res);
+            if (!res.ok) return mostrar(data.message || "Não foi possível enviar a avaliação.", "erro");
+
+            mostrar("Avaliação enviada. Obrigado!", "ok");
+            document.getElementById("form-avaliacao").reset();
+            nota = 0;
+            elNota.querySelectorAll("button").forEach(x => x.classList.remove("on"));
+            elContador.textContent = "0/500";
+            elCorrida.dispatchEvent(new Event("change"));
+            carregarMedia();
+            carregarAvaliacoes();
+        } catch (e) {
+            mostrar("Erro de conexão. Tente novamente.", "erro");
+        } finally {
+            elBtn.disabled = !corridas.length;
+        }
+    });
+
+    // ---------- Início ----------
+    carregarCorridas();
+    carregarMedia();
+    carregarAvaliacoes();
+  </script>
+</body>
+</html>

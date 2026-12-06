@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meu perfil</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+  <link rel="stylesheet" href="/styles/perfil.css">
+</head>
+<body>
+  <aside class="lateral">
+    <div class="logo">VaiJunto!</div>
+    <nav class="menu" id="menu">
+    </nav>
+    <div class="sair">
+      <a href="/auth/logout">
+        <i class="bi bi-box-arrow-left"></i>
+        <span>Sair da Conta</span>
+      </a>
+    </div>
+  </aside>
+
+  <main class="conteudo">
+    <header class="topo">
+      <h1>Meu perfil</h1>
+      <p>Suas informações na plataforma</p>
+    </header>
+
+    <div id="conteudo-perfil"><div class="mensagem" style="margin-top:24px">Carregando perfil...</div></div>
+  </main>
+
+  <script>
+    // ---- Menu lateral: muda conforme o tipo do usuário (motorista tem CNH) ----
+    const MENUS = {
+        motorista: [
+            ["/driver", "bi bi-person", "Início"],
+            ["/offer/create", "bi-plus-circle", "Publicar Oferta"],
+            ["/vehicles", "bi-car-front", "Veículos"],
+            ["/point/m", "bi-geo-alt", "Pontos de Encontro"],
+            ["/requests/received-requests", "bi-inbox", "Solicitações Recebidas"],
+            ["/rides", "bi-clock-history", "Minhas Corridas"],
+            ["/offer/my-offers", "bi-signpost-split", "Minhas Ofertas"],
+            ["/evaluation", "bi-star", "Avaliações"],
+            ["/profile", "bi-person-circle", "Meu Perfil"]
+        ],
+        passageiro: [
+            ["/passenger", "bi-house-door", "Início"],
+            ["/offer", "bi-search", "Procurar Ofertas"],
+            ["/point/p", "bi-geo-alt", "Pontos de Encontro"],
+            ["/requests/my-requests", "bi-inbox", "Minhas Solicitações"],
+            ["/rides", "bi bi-clock-history", "Minhas Corridas"],
+            ["/evaluation", "bi-star", "Avaliações"],
+            ["/profile", "bi-person-circle", "Meu Perfil"]
+        ]
+    };
+
+    function montarMenu(tipo) {
+        const atual = location.pathname.replace(/\/$/, "");
+        document.getElementById("menu").innerHTML = '<h2>menu</h2>' + MENUS[tipo].map(([href, icone, texto]) =>
+            `<a href="${href}" class="${href === atual ? "verde" : "branco"}"><i class="bi ${icone}"></i><span>${texto}</span></a>`
+        ).join("");
+    }
+
+    async function carregarTipo() {
+        let tipo = "passageiro";
+        try {
+            const res = await fetch("/auth/me");
+            if (res.ok) tipo = (await lerJSON(res)).tipo === "motorista" ? "motorista" : "passageiro";
+        } catch (e) { /* mantém passageiro */ }
+        montarMenu(tipo);
+        return tipo;
+    }
+
+
+    // Lê JSON sem quebrar quando o servidor devolve HTML (rota não montada, login expirado...)
+    async function lerJSON(res) {
+        const texto = await res.text();
+        try { return JSON.parse(texto); }
+        catch (e) {
+            return { message: res.status === 401 || res.redirected ? "Sessão expirada. Faça login novamente." : `Resposta inesperada do servidor (${res.status}) em ${res.url ? new URL(res.url).pathname : "a requisição"}.` };
+        }
+    }
+
+    function esc(valor) {
+        const d = document.createElement("div");
+        d.textContent = valor ?? "";
+        return d.innerHTML;
+    }
+
+    function gerarEstrelas(nota) {
+        const n = Math.max(0, Math.min(5, Math.round(Number(nota) || 0)));
+        return "★".repeat(n) + "☆".repeat(5 - n);
+    }
+
+    function formatarCPF(v) {
+        const d = String(v ?? "").replace(/\D/g, "");
+        return d.length === 11 ? d.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, "$1.$2.$3-$4") : (v || "-");
+    }
+    function formatarTelefone(v) {
+        const d = String(v ?? "").replace(/\D/g, "");
+        if (d.length === 11) return d.replace(/(\d{2})(\d{5})(\d{4})/, "($1) $2-$3");
+        if (d.length === 10) return d.replace(/(\d{2})(\d{4})(\d{4})/, "($1) $2-$3");
+        return v || "-";
+    }
+    function formatarData(v) {
+        if (!v) return "-";
+        const s = String(v);
+        const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+        if (m) return `${m[3]}/${m[2]}/${m[1]}`;
+        const d = new Date(v);
+        return Number.isNaN(d.getTime()) ? s : d.toLocaleDateString("pt-BR");
+    }
+
+    function render(p) {
+        const u = p.usuario;
+        const motorista = p.tipo === "motorista";
+        const inicial = (u.nome || "?").trim().charAt(0).toUpperCase();
+        const total = p.avaliacoes.total;
+        const media = total ? p.avaliacoes.media.toFixed(1) : "-";
+
+        let html = `
+        <section class="card">
+          <div class="cabecalho">
+            <div class="avatar">${esc(inicial)}</div>
+            <div>
+              <div class="nome">${esc(u.nome)}</div>
+              <span class="tag ${motorista ? "motorista" : "passageiro"}">${motorista ? "Motorista" : "Passageiro"}</span>
+            </div>
+            <div class="nota-perfil">
+              <strong>${media}</strong>
+              <div class="estrelas">${total ? gerarEstrelas(p.avaliacoes.media) : ""}</div>
+              <small>${total} ${total === 1 ? "avaliação" : "avaliações"}</small>
+            </div>
+          </div>
+        </section>
+
+        <section class="card">
+          <h2><i class="bi bi-person-lines-fill"></i> Informações pessoais</h2>
+          <div class="dados">
+            <div class="dado"><span>Nome</span><strong>${esc(u.nome)}</strong></div>
+            <div class="dado"><span>CPF</span><strong>${esc(formatarCPF(u.CPF))}</strong></div>
+            <div class="dado"><span>E-mail</span><strong>${esc(u.email)}</strong></div>
+            <div class="dado"><span>Telefone</span><strong>${esc(formatarTelefone(u.telefone))}</strong></div>
+            <div class="dado"><span>Data de nascimento</span><strong>${esc(formatarData(u.dataNasc))}</strong></div>
+          </div>
+        </section>`;
+
+        if (motorista) {
+            html += `
+        <section class="card">
+          <h2><i class="bi bi-card-heading"></i> Habilitação</h2>
+          <div class="dados"><div class="dado"><span>CNH</span><strong>${esc(u.cnh)}</strong></div></div>
+        </section>
+
+        <section class="card">
+          <h2><i class="bi bi-car-front"></i> Meus veículos</h2>
+          ${p.veiculos.length ? `<div class="veiculos">${p.veiculos.map(v => `
+            <div class="veiculo">
+              <div class="modelo"><i class="bi bi-car-front-fill"></i>${esc(v.modelo)}</div>
+              <span class="placa">${esc(v.placa)}</span>
+              <p>Cor: ${esc(v.cor)} · ${esc(v.qtd_acentos)} ${Number(v.qtd_acentos) === 1 ? "assento" : "assentos"}</p>
+            </div>`).join("")}</div>` : '<div class="mensagem">Você ainda não cadastrou veículos.</div>'}
+          <a class="link-veiculos" href="/vehicles">Gerenciar veículos ›</a>
+        </section>`;
+        }
+        document.getElementById("conteudo-perfil").innerHTML = html;
+    }
+
+    async function carregarPerfil() {
+        try {
+            const res = await fetch("/auth/profile");
+            const data = await lerJSON(res);
+            if (!res.ok) throw new Error(data.message || "Erro ao carregar o perfil.");
+            montarMenu(data.tipo);
+            render(data);
+        } catch (e) {
+            carregarTipo();
+            document.getElementById("conteudo-perfil").innerHTML = `<div class="mensagem" style="margin-top:24px">${esc(e.message || "Erro de conexão ao carregar o perfil.")}</div>`;
+        }
+    }
+    carregarPerfil();
+  </script>
+</body>
+</html>

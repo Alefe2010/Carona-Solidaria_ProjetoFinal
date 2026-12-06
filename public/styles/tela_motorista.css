@@ -13,7 +13,7 @@ body {
 .lateral {
     width: 240px;
     height: 100vh;
-    background-color: #223574;
+    background-color: #162556;
     padding: 30px 20px;
     position: fixed;
     left: 0;
@@ -27,10 +27,6 @@ body {
     margin-bottom: 45px;
     text-align: center;
     font-family: "Anton", sans-serif;
-}
-
-.logo span {
-    color: #ff8c00;
 }
 
 .menu h2 {

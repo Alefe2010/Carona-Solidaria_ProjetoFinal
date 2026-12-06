@@ -10,11 +10,11 @@ const ofertaRepository = new OfertaCaronaRepository()
 const solicitacaoRepository = new SolicitacaoRepository()
 const corridaService = new CorridaService(corridaRepository, solicitacaoRepository, ofertaRepository)
 
-export const buscasCorridasUsuario = async(req, res) => {
+export const buscarCorridasUsuario = async(req, res) => {
     try{
         const token = req.cookies?.token
         const cpf = jwt.verify(token, process.env.jwt_secret).CPF
-        const corridas = await corridaService.buscarCorridasUsuario(cpf)
+        const corridas = await corridaService.buscarCorridasUsuarioDetalhadas(cpf)
         return res.status(200).json({corridas: corridas})
     }
     catch(err){

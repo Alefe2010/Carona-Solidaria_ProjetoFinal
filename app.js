@@ -18,6 +18,8 @@ import pontoApiRoutes from "./src/routes/pontoEncontroApiRoutes.js"
 import avaliacaoRoutes from "./src/routes/avaliacaoRoutes.js"
 import avaliacaoApiRoutes from "./src/routes/avaliacaoApiRoutes.js"
 import usuarioApiRoutes from "./src/routes/usuarioApiRoutes.js"
+import perfilRoutes from "./src/routes/perfilRoutes.js"
+import perfilApiRoutes from "./src/routes/perfilApiRoutes.js"
 
 dotenv.config()
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -32,7 +34,6 @@ const view = (f) => (req, res) => res.sendFile(path.join(__dirname, "src","views
 app.get("/", view("tela_inicio.html"))
 app.use("/auth", authRoutes)
 
-app.get("/profile", verifyJWT, view("detalhes_usuario.html"))
 app.get("/driver", verifyJWT, view("tela_motorista.html"))
 app.get("/passenger", verifyJWT, view("tela_passageiro.html"))
 app.use("/offer", verifyJWT, ofertasRoutes)
@@ -41,6 +42,8 @@ app.use("/requests", verifyJWT, solicitacaoRoutes)
 app.use("/rides", verifyJWT, corridaRoutes)
 app.use("/point", verifyJWT, pontoRoutes)
 app.use("/evaluation", verifyJWT, avaliacaoRoutes)
+app.use("/profile", verifyJWT, perfilRoutes)
+
 
 app.use("/api/offer", verifyJWT, ofertasApiRoutes)
 app.use("/api/vehicles", verifyJWT, veiculoApiRoutes)
@@ -49,6 +52,7 @@ app.use("/api/rides", verifyJWT, corridaApiRoutes)
 app.use("/api/point", verifyJWT, pontoApiRoutes)
 app.use("/api/evaluation", verifyJWT, avaliacaoApiRoutes)
 app.use("/api/users", verifyJWT, usuarioApiRoutes)
+app.use("/api/profile", verifyJWT, perfilApiRoutes)
 
 app.use((err, req, res, next) => {
   console.error(err)

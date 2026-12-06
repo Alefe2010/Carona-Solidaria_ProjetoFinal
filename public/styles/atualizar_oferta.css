@@ -126,7 +126,9 @@ button[type="reset"]:hover {
     background-color: #d1d5db;
 }
 
-.lateral {
+/* ===== MENU LATERAL (padrão único, baseado em tela_motorista.css) ===== */
+.lateral,
+.menu-lateral {
     width: 240px;
     height: 100vh;
     background-color: #162556;
@@ -134,38 +136,85 @@ button[type="reset"]:hover {
     position: fixed;
     left: 0;
     top: 0;
+    margin: 0;
+    font-family: Arial, sans-serif;
+    font-size: 16px;
+    line-height: normal;
+    text-align: left;
+}
+
+.lateral *,
+.menu-lateral * {
+    box-sizing: border-box;
 }
 
 .logo {
     color: white;
     font-size: 27px;
-    margin-bottom: 45px;
-    font-family: "Anton", sans-serif;
+    font-weight: bold;
+    margin: 0 0 45px;
+    padding: 0;
+    line-height: normal;
     text-align: center;
+    font-family: "Anton", sans-serif;
+}
+
+.logo p {
+    margin: 0;
+}
+
+.logo span {
+    color: #ff8c00;
 }
 
 .menu h2 {
-    color: white;
-    font-size: 17px;
-    margin: 0 0 15px;
+    color: #cccccc;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    font-weight: bold;
+    line-height: normal;
+    margin: 0.83em 0 18px;
+    padding: 0;
 }
 
 .menu a {
-    display: block;
+    display: flex;
+    align-items: center;
+    gap: 12px;
     color: #cccccc;
     text-decoration: none;
-    padding: 15px 12px;
+    padding: 14px 12px;
     margin-bottom: 8px;
     border-radius: 7px;
     font-size: 14px;
+    font-weight: normal;
+    line-height: normal;
 }
 
-.menu a:hover { background-color: #223574; color: white; }
+.menu a i {
+    font-size: 18px;
+    line-height: 1;
+}
 
-.menu a.ativo {
+.menu a:hover {
+    background-color: #1a2b60;
+    color: white;
+}
+
+.menu .verde,
+.menu .ativo,
+.menu a.verde,
+.menu a.ativo,
+.menu a.verde:hover,
+.menu a.ativo:hover {
     background-color: #223574;
     color: white;
     box-shadow: inset 3px 0 0 #e17100;
+}
+
+.menu .branco {
+    color: #cccccc;
 }
 
 .sair {
@@ -176,19 +225,33 @@ button[type="reset"]:hover {
 }
 
 .sair a {
-    display: block;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
     padding: 14px;
     text-align: center;
-    background-color: #223574;
+    background-color: #1a2b60;
     color: white;
     text-decoration: none;
     border-radius: 7px;
     font-size: 14px;
+    font-weight: normal;
+    line-height: normal;
+}
+
+.sair a:hover {
+    background-color: #172653;
 }
 
 @media (max-width: 760px) {
-    body { padding-left: 0; }
-    .lateral { position: static; width: 100%; height: auto; padding: 20px; }
+    .lateral,
+    .menu-lateral { position: static; width: 100%; height: auto; padding: 20px; }
     .logo { margin-bottom: 20px; }
     .sair { position: static; margin-top: 12px; }
+}
+/* ===== FIM MENU LATERAL ===== */
+
+@media (max-width: 760px) {
+    body { padding-left: 0; }
 }
