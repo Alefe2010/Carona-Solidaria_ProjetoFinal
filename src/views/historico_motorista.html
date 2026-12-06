@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Minhas corridas</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <link rel="stylesheet" href="/styles/historico.css">
+</head>
+
+<body>
+
+    <div class="lateral">
+
+        <div class="logo">VaiJunto!</div>
+
+        <nav class="menu">
+            <h2>Menu</h2>
+
+            <a href="/driver" class="branco">
+                <i class="bi bi-house-door"></i>
+                <span>Início</span>
+            </a>    
+            <a href="/offer/create" class="branco">
+                <i class="bi bi-plus-circle"></i>
+                <span>Publicar Oferta</span>
+            </a>
+
+            <a href="/vehicles" class="branco">
+                <i class="bi bi-car-front"></i>
+                <span>Veículos</span>
+            </a>
+
+            <a href="/point/m" class="branco">
+                <i class="bi bi-geo-alt"></i>
+                <span>Pontos de Encontro</span>
+            </a>
+
+            <a href="/requests/received-requests" class="branco">
+                <i class="bi bi-inbox"></i>
+                <span>Solicitacoes Recebidas</span>
+            </a>
+            <a href="/rides" class="verde">
+                <i class="bi bi-clock-history"></i>
+                <span>Minhas Corridas</span>
+            </a>
+            <a href="/offer/my-offers" class="branco">
+                <i class="bi bi-signpost-split"></i>
+                <span>Minhas Ofertas</span>
+            </a>
+
+            <a href="/evaluation" class="branco">
+                <i class="bi bi-star"></i>
+                <span>Avaliações</span>
+            </a>
+
+            <a href="/profile" class="branco">
+                <i class="bi bi-person-circle"></i>
+                <span>Meu Perfil</span>
+            </a>
+        </nav>
+       <div class="sair">
+            <a href="/auth/logout">
+                <i class="bi bi-box-arrow-left"></i>
+                <span>Sair da Conta</span>
+            </a>
+        </div>
+    </div>
+
+    <main class="conteudo">
+
+        <div class="topo">
+            <h1>Minhas corridas</h1>
+            <p>Acompanhe as suas viagens e toque em uma corrida para ver todos os detalhes.</p>
+        </div>
+        <div class="lista-topo">
+            <h2>Corridas recentes</h2>
+        </div>
+        <div id="historico"><div class="mensagem">Carregando corridas...</div></div>
+    </main>
+    <script>
+        // A rota da API é GET / (corridaApiRoutes) -> /api/rides/
+        const API = "/api/rides/"
+        const historicoDiv = document.getElementById("historico")
+
+        function esc(valor) {
+            const d = document.createElement("div");
+            d.textContent = valor ?? "";
+            return d.innerHTML;
+        }
+
+        // Lê JSON sem quebrar quando o servidor devolve HTML (rota não montada, login expirado...)
+        async function lerJSON(res) {
+            const texto = await res.text();
+            try { return JSON.parse(texto); }
+            catch (e) { return { invalido: true, message: `Resposta inesperada do servidor (${res.status}).` }; }
+        }
+
+        function mostrarMensagem(texto) {
+            historicoDiv.innerHTML = `<div class="mensagem">${esc(texto)}</div>`
+        }
+
+        function render(corridas){
+            if (corridas.length === 0) {
+                return mostrarMensagem("Você não participou de nenhuma corrida até o momento!")
+            }
+            historicoDiv.innerHTML = corridas.map(corrida => `
+            <a href="/rides/${encodeURIComponent(corrida.id)}" class="oferta">
+                <div class="trajeto">
+                    <div class="parada">${esc(corrida.inicio)}
+                        <small>${esc([corrida.data, corrida.hora, corrida.ponto].filter(Boolean).join(" · "))}</small>
+                    </div>
+                    <div class="parada destino">${esc(corrida.destino)}</div>
+                </div>
+                <div class="motorista">
+                    <img class="avatar" src="/assets/person-circle.svg" alt="">
+                    <div>
+                        <strong>${esc(corrida.nomeMotorista)}</strong>
+                        <span>${esc(corrida.veiculo)}</span>
+                    </div>
+                </div>
+                <div class="reserva">
+                    <span class="vagas ${corrida.status === "FINALIZADA" ? "" : "ultima"}">${esc(corrida.status)}</span>
+                    <strong>Ver detalhes ›</strong>
+                </div>
+            </a>
+            `).join("")
+        }
+
+        async function carregarCorridas() {
+            let res, data;
+            // 1) Rede: só aqui é "erro de conexão" de verdade (servidor fora do ar, URL errada, CORS...)
+            try {
+                res = await fetch(API);
+                data = await lerJSON(res);
+            } catch (e) {
+                console.error("Falha na requisição para", API, e);
+                return mostrarMensagem(`Erro de conexão ao carregar as corridas (${e.message}).`);
+            }
+            if (!res.ok || data.invalido) {
+                console.error("Resposta com erro de", API, res.status, data);
+                return mostrarMensagem(data.message || "Não foi possível carregar as corridas.");
+            }
+
+            // 2) Tratamento dos dados: se falhar, é bug na página/dados, não de conexão
+            try {
+                const lista = (data.corridas ?? []).map(a => ({
+                    id: a.idCorrida,
+                    inicio: a.inicio ?? a.origem,
+                    data: a.data, hora: a.hora,
+                    ponto: a.pontoRef,
+                    destino: a.destino,
+                    nomeMotorista: a.nomeMotorista,
+                    veiculo: a.veiculo,
+                    status: a.situacaoCorrida ?? a.status
+                }));
+                render(lista);
+            } catch (e) {
+                console.error("Erro ao montar a lista. Resposta recebida:", data, e);
+                mostrarMensagem(`Erro ao exibir as corridas (${e.message}).`);
+            }
+        }
+        carregarCorridas()
+    </script>
+</body>
+</html>

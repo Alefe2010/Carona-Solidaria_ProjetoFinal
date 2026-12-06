@@ -20,7 +20,7 @@ const solicitacaoService = new SolicitacaoService(solicitacaoRepository, ofertaS
 export const buscarSolicitacoesUsuario = async(req, res) =>{
     try{
         const cpf = req.user.CPF;
-        const solicitacoesUser = await solicitcaoService.buscarSolicitacoesUsuario(cpf)
+        const solicitacoesUser = await solicitacaoService.buscarSolicitacoesUsuario(cpf)
         res.status(200).json({solicitacoes: solicitacoesUser})
     }
     catch(err){
@@ -44,7 +44,7 @@ export const cadastrarSolicitacao = async(req, res) => {
 export const buscarPorId = async (req, res) => {
     try{
         const idSolicitacao = req.params.id
-        const solicitacao = await solicitcaoService.buscarPorId(idSolicitacao)
+        const solicitacao = await solicitacaoService.buscarPorId(idSolicitacao)
         return res.status(200).json({solicitacao: solicitacao})
     }
     catch(err){
@@ -58,7 +58,7 @@ export const atualizarDados = async(req, res) => {
         const cpf = req.user.CPF;
         const dadosSolic = {idPontoEncontro: idPontoEncontro, horario: horario}
         
-        await solicitcaoService.atualizarDados(idSolicitacao, dadosSolic, cpf)
+        await solicitacaoService.atualizarDados(idSolicitacao, dadosSolic, cpf)
         
         return res.status(200).json({message: "Atualizado!"})
     }
